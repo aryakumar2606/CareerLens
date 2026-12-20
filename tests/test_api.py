@@ -18,3 +18,12 @@ def test_workflow():
     assert updated["score"] >= top["score"]
     assert client.post("/extract/job", json={"text":"Java developer"}).json()["skills"]
     assert client.post("/recommend", json={"resume":"??"}).status_code == 422
+
+
+def test_compare():
+    data = dict(resume="Python SQL", preferences="flexible", openings=[
+        dict(company="Fixture A", description="Java"),
+        dict(company="Fixture B", description="Python Java", review="Great flexible hours.")])
+    rows = client.post("/compare", json=data).json()
+    assert rows[0]["company"] == "Fixture B"
+    assert rows[0]["gaps"] == ["Java"] and rows[0]["score"] == 52.5

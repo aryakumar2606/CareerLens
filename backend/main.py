@@ -57,3 +57,39 @@ def recommend(data: Search):
     except (ImportError, OSError, RuntimeError) as exc:
         raise HTTPException(503, "Model unavailable. Check dependencies and weights or select hybrid.") from exc
     return {"profile": candidate, "results": results}
+
+
+class Vacancy(BaseModel):
+    company: str = Field(min_length=1, max_length=100)
+    description: str = Field(min_length=1, max_length=6000)
+    review: str = Field(default="", max_length=5000)
+
+
+class Comparison(BaseModel):
+    resume: str = Field(min_length=1, max_length=30000)
+    preferences: str = Field(default="", max_length=500)
+    openings: list[Vacancy] = Field(min_length=1, max_length=10)
+
+
+@app.post("/compare")
+def compare(data: Comparison):
+    """Rank user-supplied employer vacancies without modifying the catalog."""
+    from src.rank import terms
+    candidate = parse("resume", Document(text=data.resume))
+    known = {s.casefold() for s in candidate.skills}
+    wants = terms(data.preferences)
+    rows = []
+    for opening in data.openings:
+        job = parse("job", Document(text=opening.description))
+        if not job.skills:
+            raise HTTPException(422, "Include recognizable skills in each job description.")
+        review = parse("review", Document(text=opening.review)) if opening.review.strip() else None
+        pros = review.pros if review else []
+        cons = review.cons if review else []
+        overlap = wants & (terms(" ".join(pros)) - terms(" ".join(cons)))
+        gaps = [s for s in job.skills if s.casefold() not in known]
+        coverage = 1 - len(gaps) / len(job.skills)
+        bonus = .05 * (1 - coverage) * len(overlap) / max(1, len(wants))
+        rows.append(dict(company=opening.company, role=job.role, score=round(100*(coverage+bonus), 2),
+                         gaps=gaps, skills=job.skills, pros=pros, cons=cons, preference_terms=sorted(overlap)))
+    return sorted(rows, key=lambda row: -row["score"])[:5]

@@ -62,3 +62,30 @@ if submit:
             with st.expander("Why this score?"):
                 st.write(row["factors"])
                 st.caption("Skills and TF-IDF use required coverage or cosine alone. Hybrid and neural modes combine 52% required, 28% cosine, 6% optional and 14% level. Review overlap can add up to 5% of the remaining points.")
+
+st.divider()
+st.header("Compare your own vacancies")
+st.caption("Paste a resume in the field above and submit the search first. This comparison uses skill coverage plus a small bonus for positive review keywords.")
+with st.form("compare"):
+    openings = st.data_editor([{"company":"", "description":"", "review":""}],
+                              num_rows="dynamic", hide_index=True)
+    compare = st.form_submit_button("Compare employers")
+if compare:
+    if file:
+        try:
+            file.seek(0)
+            resume = "\n".join(page.extract_text() or "" for page in PdfReader(file).pages)
+        except Exception:
+            st.error("Could not read PDF.")
+            st.stop()
+    try:
+        response = requests.post(api + "/compare", timeout=180, json=dict(
+            resume=resume, preferences=preferences, openings=[row for row in openings if row["company"]]))
+        if not response.ok:
+            st.error("Check your resume, company names and job descriptions. Include recognizable skills.")
+        else:
+            for item in response.json():
+                st.subheader(f"{item['company']} · {item['score']}/100")
+                st.write(item)
+    except requests.RequestException:
+        st.error("Comparison service unavailable.")
