@@ -24,7 +24,16 @@ def request(path, payload=None):
         raise ValueError("CareerLens could not reach the API or read its response.") from exc
     if not 200 <= response.status_code < 300:
         detail = data.get("detail") if isinstance(data, dict) else None
-        raise ValueError(detail if isinstance(detail, str) else "Check the required fields and length limits.")
+        if isinstance(detail, str):
+            raise ValueError(detail)
+        if isinstance(detail, list) and detail:
+            error = detail[0]
+            field = next((part for part in reversed(error["loc"]) if isinstance(part, str)), "input")
+            label = {"resume": "Resume", "description": "Job description", "openings": "Job postings"}.get(
+                field, field.replace("_", " ").capitalize()
+            )
+            raise ValueError(f"{label} — {error['msg']}")
+        raise ValueError("The API could not complete this request. Try again.")
     return data
 
 
@@ -35,7 +44,7 @@ def show_result(row):
     with st.container(border=True):
         info, score = st.columns([4, 1])
         info.subheader(job["job_title"])
-        info.caption(f"{job['industry']} · {job['seniority']} · {job['job_id']}")
+        info.caption(f"{job['industry']} · {job['seniority']}")
         score.metric("Match score", f"{row['score']:.1f}/100")
         matched, gaps = row["matched"], row["gaps"]
         total = len(matched) + len(gaps)
@@ -76,7 +85,6 @@ try:
 except ValueError as exc:
     st.error(str(exc))
     st.stop()
-st.caption(f"{status['jobs']:,} synthetic openings · Career exploration demo")
 if status["remote"]:
     st.warning("The configured AI provider receives submitted text. Remove personal details first.")
 
@@ -84,8 +92,10 @@ input_col, result_col = st.columns([2, 3], gap="large")
 with input_col:
     st.header("Your resume")
     if st.button("Load sample resume"):
+        st.session_state["resume_format"] = "Paste text"
         st.session_state["resume_text"] = DEMO
-    source = st.radio("Resume format", ["Paste text", "Upload PDF"], horizontal=True)
+        st.session_state.pop("recommendations", None)
+    source = st.radio("Resume format", ["Paste text", "Upload PDF"], horizontal=True, key="resume_format")
     if source == "Upload PDF":
         file = st.file_uploader("Searchable PDF", type="pdf", help="Up to 5 MB and 12 pages.")
         resume = ""
@@ -99,27 +109,21 @@ with input_col:
                 st.error(str(exc))
     else:
         resume = st.text_area("Resume text", key="resume_text", height=180, max_chars=30000)
-    preferences = st.text_input("Workplace priorities", placeholder="Flexible hours, mentoring", max_chars=500)
     with st.form("search"):
         interests = st.text_input("Career interests", placeholder="Healthcare, backend engineering", max_chars=500)
-        with st.expander("Ranking options and review evidence"):
-            method = st.selectbox("Matching method", ["hybrid", "skills", "tfidf", "torch", "tensorflow"])
-            jid = st.text_input("Job ID")
-            company = st.text_input("Company")
-            review = st.text_area("Review excerpt")
         search = st.form_submit_button("Find my matches", type="primary", disabled=not resume.strip())
     if search:
         st.session_state.pop("recommendations", None)
-        evidence = [dict(job_id=jid.strip(), company=company, review=review)] if jid or company or review else []
         try:
             with st.spinner("Matching your resume to job requirements…"):
                 st.session_state["recommendations"] = request("/recommend", dict(
-                    resume=resume, interests=interests, preferences=preferences, evidence=evidence, method=method))
+                    resume=resume, interests=interests))
         except ValueError as exc:
             st.error(str(exc))
 
 with result_col:
     st.header("Recommended jobs")
+    st.caption("Matches use sample postings from the career catalog.")
     result = st.session_state.get("recommendations")
     if result and any(
         not {"experience_alignment", "role_alignment", "score_points"} <= row.keys()
@@ -142,23 +146,47 @@ with result_col:
     else:
         st.info("Add a resume, or load the sample, to see your matches.")
 
-st.divider()
-st.header("Compare your own vacancies")
-st.caption("Use the same resume to compare openings and review excerpts you supply.")
-with st.form("compare"):
-    openings = st.data_editor([{"company": "", "description": "", "review": ""}],
-                              num_rows="dynamic", hide_index=True)
-    compare = st.form_submit_button("Compare employers", disabled=not resume.strip())
-if compare:
-    try:
-        rows = request("/compare", dict(resume=resume, preferences=preferences,
-                                      openings=[row for row in openings if row["company"]]))
-        for item in rows:
-            with st.container(border=True):
-                st.subheader(f"{item['company']} · {item['score']:.1f}/100")
-                st.write(item["role"] or "Role unknown")
-                st.write("Skills to develop", ", ".join(item["gaps"]) or "None identified")
-                st.write("Positive excerpts", item["pros"])
-                st.write("Concerns", item["cons"])
-    except ValueError as exc:
-        st.error(str(exc))
+with st.expander("Compare job postings you found"):
+    st.caption("Paste up to 10 job descriptions to see how your resume fits each opening.")
+    with st.form("compare"):
+        openings = st.data_editor(
+            [{"company": "", "description": "", "review": ""}],
+            num_rows="dynamic", hide_index=True,
+            column_config={
+                "company": st.column_config.TextColumn("Company", max_chars=100),
+                "description": st.column_config.TextColumn("Job description", max_chars=6000),
+                "review": st.column_config.TextColumn(
+                    "Workplace review (optional)", max_chars=5000,
+                    help="Paste an employee review to surface workplace positives and concerns."
+                ),
+            },
+        )
+        preferences = st.text_input(
+            "Workplace priorities (optional)", placeholder="Flexible hours, mentoring", max_chars=500,
+            help="CareerLens looks for these priorities in the review excerpts you supply."
+        )
+        compare = st.form_submit_button("Compare job postings", disabled=not resume.strip())
+    if compare:
+        try:
+            entries = [{key: (value or "").strip() for key, value in row.items()} for row in openings]
+            entries = [row for row in entries if any(row.values())]
+            if not entries:
+                raise ValueError("Add a company name and paste its job description to compare an opening.")
+            for number, entry in enumerate(entries, 1):
+                if not entry["company"] or not entry["description"]:
+                    missing = "a company name" if not entry["company"] else "a job description"
+                    raise ValueError(f"Posting {number} needs {missing}.")
+            rows = request("/compare", dict(resume=resume, preferences=preferences, openings=entries))
+            for item in rows:
+                with st.container(border=True):
+                    st.subheader(f"{item['company']} · {item['score']:.1f}/100")
+                    st.write(item["role"] or "Role unknown")
+                    st.write("Skills to develop", ", ".join(item["gaps"]) or "None identified")
+                    if item["pros"]:
+                        st.write("Positive excerpts", item["pros"])
+                    if item["cons"]:
+                        st.write("Concerns", item["cons"])
+                    if item["preference_terms"]:
+                        st.write("Workplace priorities found", item["preference_terms"])
+        except ValueError as exc:
+            st.error(str(exc))

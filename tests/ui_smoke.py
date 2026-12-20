@@ -52,3 +52,17 @@ with patch("requests.get", get), patch("requests.post", post):
     app.button[1].click().run()
     assert not app.exception and len(app.subheader) == 5
     print("Legacy results were cleared and a new search recovered")
+
+
+with patch("requests.get", get), patch("requests.post", post):
+    app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
+    app.radio[0].set_value("Upload PDF").run()
+    app.button[0].click().run()
+    assert app.radio[0].value == "Paste text"
+    assert "Backend Engineer" in app.text_area[0].value
+    assert not app.selectbox
+    app.button[2].click().run()
+    assert "Add a company name and paste its job description" in app.error[0].value
+    app.button[1].click().run()
+    assert not app.exception and not app.error and len(app.subheader) == 5
+    print("Sample switches from PDF to text; comparison validation is independent")

@@ -26,9 +26,8 @@ In another activated terminal run `python -m streamlit run frontend/app.py --ser
 ## Demo
 
 1. Paste “Backend Engineer with 2 years using Java, Python and Docker” or upload a searchable PDF. Scans need external OCR. Enter healthcare as an interest and flexible as a preference.
-2. Select hybrid and submit. Inspect the parsed profile, skill gaps and score components. Different openings may share a title. Read the point breakdown and experience evidence on each card.
-3. Copy a job ID into the workplace section. Supply clearly identified practice data or your own evidence. Resubmit to inspect review quotes.
-4. For actual employer comparisons add rows with company, description and optional review below the results. Compare employers uses recognized skills and a small preference bonus. Reviews are unverified.
+2. Choose Find my matches. Inspect the parsed profile, skill gaps, and score breakdown on each card.
+3. To assess openings you found elsewhere, expand Compare job postings you found. Add company names and job descriptions. An optional employee review can add workplace context to an individual posting.
 
 ## Learn the system
 
@@ -52,7 +51,7 @@ Optional models need additional RAM, disk and startup time. MiniLM downloads unl
 
 ## Docker demo
 
-Build with `docker build -t careerlens .` and run `docker run --rm -p 127.0.0.1:7860:7860 careerlens`. Open http://localhost:7860. The image uses the tracked sample, local extraction and core dependencies. Use hybrid, skills or tfidf. The API stays on loopback inside the container.
+Build with `docker build -t careerlens .` and run `docker run --rm -p 127.0.0.1:7860:7860 careerlens`. Open http://localhost:7860. The image uses the tracked sample, local extraction and core dependencies. The UI uses hybrid ranking. The API stays on loopback inside the container.
 
 For hosting, create a Docker Space under your Hugging Face account and upload reviewed tracked files with this README metadata. Check build logs and repeat the demo. Verify redistribution terms first. Keep private pending upload limits, access controls and privacy review. No hosted instance is provisioned by these instructions.
 
