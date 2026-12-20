@@ -35,17 +35,20 @@ def fit(left, right, targets, path=MODEL, epochs=3):
     import tensorflow as tf
     from tensorflow import keras
 
+    from src.tf_layers import FinalStateBiLSTM, FinalStateLSTM
+
     keras.utils.set_random_seed(42)
     tokens = keras.layers.TextVectorization(
         max_tokens=8000, output_sequence_length=48, standardize="lower"
     )
     tokens.adapt(tf.constant(left + right))
-    encoder = keras.Sequential([
-        keras.Input(shape=(), dtype="string"),
-        tokens,
-        keras.layers.Embedding(tokens.vocabulary_size(), 32, mask_zero=True),
-        keras.layers.Bidirectional(keras.layers.LSTM(24)),
-    ])
+    text = keras.Input(shape=(), dtype="string")
+    ids = tokens(text)
+    embeddings = keras.layers.Embedding(tokens.vocabulary_size(), 32)(ids)
+    # Pass the padding mask directly to both LSTM directions.
+    mask = keras.ops.not_equal(ids, 0)
+    encoded = FinalStateBiLSTM(FinalStateLSTM(24))(embeddings, mask=mask)
+    encoder = keras.Model(text, encoded)
     a, b = [keras.Input(shape=(), dtype="string") for _ in range(2)]
     cosine = keras.layers.Dot(axes=1, normalize=True)([encoder(a), encoder(b)])
     siamese = keras.Model([a, b], cosine)
@@ -85,6 +88,8 @@ def _encoder(name):
         if not MODEL.exists():
             raise FileNotFoundError("Train first with python -m src.neural")
         import tensorflow as tf
+
+        from src import tf_layers  # Register saved layer types.
 
         model = tf.keras.models.load_model(MODEL, compile=False)
         return lambda texts: np.concatenate([

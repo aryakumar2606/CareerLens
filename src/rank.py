@@ -10,7 +10,7 @@ def job_text(j):
 
 
 def profile_text(r):
-    return " ".join([r["role"], r.get("industry", ""), *r["skills"]])
+    return " ".join([r["role"], (r.get("industry") or ""), *r["skills"]])
 
 
 @lru_cache(maxsize=1)
@@ -40,35 +40,60 @@ def coverage(required, known):
 def rank(profile, interests="", preferences="", companies=None, method="hybrid"):
     jobs = catalog()
     known = {s.casefold() for s in profile["skills"]}
-    skills = np.array([coverage(j["must_have_skills"], known) for j in jobs])
+    required = np.array([coverage(j["must_have_skills"], known) for j in jobs])
+    optional = np.array([coverage(j["nice_to_have_skills"], known) for j in jobs])
     query = profile_text(profile) + " " + interests
-    cosine = np.zeros(len(jobs)) if method == "skills" else np.clip(index(method.removesuffix("_only"))(query), 0, 1)
-    base = skills if method == "skills" else cosine
-    rerank = method in ("hybrid", "torch", "tensorflow")
-    if rerank:
-        base = .65 * skills + .35 * cosine
-    years = float(profile.get("years_experience") or 0)
-    level = "Junior" if years < 3 else "Mid" if years < 6 else "Senior"
+    cosine = np.zeros(len(jobs)) if method == "skills" else np.clip(
+        index(method.removesuffix("_only"))(query), 0, 1
+    )
+    years = profile.get("years_experience")
+    level = None if years is None else "Junior" if years < 3 else "Mid" if years < 6 else "Senior"
+    level_match = np.array([bool(level and j["seniority"] == level) for j in jobs], dtype=float)
+    title = profile["role"].casefold()
+    role_match = np.array([bool(title and j["job_title"].casefold() == title) for j in jobs])
     wants = terms(preferences)
+    companies = companies or {}
+    workplace = {
+        job_id: wants & (terms(" ".join(company.get("pros", []))) -
+                         terms(" ".join(company.get("cons", []))))
+        for job_id, company in companies.items()
+    }
+    fit = np.array([len(workplace.get(j["job_id"], ())) / max(1, len(wants)) for j in jobs])
+
+    if method in ("hybrid", "torch", "tensorflow"):
+        points = {"required": .52 * required, "cosine": .28 * cosine, "optional": .06 * optional}
+        if level:
+            points["level"] = .14 * level_match
+        else:
+            points = {key: values / .86 for key, values in points.items()}
+        raw = sum(points.values())
+        points["workplace"] = .05 * fit * (1 - raw)
+        scores = raw + points["workplace"]
+        # Score the small catalog before sorting so preferences and level can affect every job.
+        order = np.lexsort((~role_match, -scores))
+    else:
+        points = {"required": required} if method == "skills" else {"cosine": cosine}
+        scores = next(iter(points.values()))
+        order = np.argsort(-scores, kind="stable")
+
     results = []
-    for i in np.argsort(-base, kind="stable")[:100]:
-        j = jobs[i]
-        company = (companies or {}).get(j["job_id"], {})
-        good = terms(" ".join(company.get("pros", [])))
-        bad = terms(" ".join(company.get("cons", [])))
-        fit = len(wants & (good - bad)) / max(1, len(wants))
-        factors = {"required": float(skills[i]), "cosine": float(cosine[i]),
-                   "optional": coverage(j["nice_to_have_skills"], known),
-                   "level": float(j["seniority"] == level), "workplace": fit}
-        score = base[i]
-        if rerank:
-            score = .80 * score + .06 * factors["optional"] + .14 * factors["level"]
-            score += .05 * fit * (1 - score)
-        required = j["must_have_skills"]
-        gaps = [s for s in required if s.casefold() not in known]
-        results.append(dict(job=j, company=company, score=round(float(score)*100, 3),
-                            factors=factors, matched=[s for s in required if s not in gaps],
-                            gaps=gaps, preference_terms=sorted(wants & (good - bad)),
-                            next_step=(f"Build a small {j['industry']} project using {gaps[0]} and document the result."
-                                       if gaps else "Add measurable outcomes for your matched skills.")))
-    return sorted(results, key=lambda r: -r["score"])[:5]
+    for i in order[:5]:
+        job = jobs[i]
+        required_skills = job["must_have_skills"]
+        matched = [skill for skill in required_skills if skill.casefold() in known]
+        gaps = [skill for skill in required_skills if skill.casefold() not in known]
+        results.append(dict(
+            job=job, company=companies.get(job["job_id"], {}), score=round(float(scores[i])*100, 3),
+            factors={"required": float(required[i]), "cosine": float(cosine[i]),
+                     "optional": float(optional[i]), "level": float(level_match[i]) if level else None,
+                     "workplace": float(fit[i])},
+            score_points={key: round(float(values[i])*100, 3) for key, values in points.items()},
+            role_alignment={"candidate": profile["role"] or None, "job": job["job_title"],
+                            "exact": bool(role_match[i])},
+            experience_alignment={"years": years, "candidate_band": level,
+                                  "job_band": job["seniority"] or None},
+            matched=matched, gaps=gaps, preference_terms=sorted(workplace.get(job["job_id"], ())),
+            next_step=(f"Build a small project using {gaps[0]} and document what you produced."
+                       if gaps else "Show measurable outcomes for the skills you used."),
+        ))
+    return results

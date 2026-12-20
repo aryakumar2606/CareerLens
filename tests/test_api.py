@@ -27,3 +27,14 @@ def test_compare():
     rows = client.post("/compare", json=data).json()
     assert rows[0]["company"] == "Fixture B"
     assert rows[0]["gaps"] == ["Java"] and rows[0]["score"] == 52.5
+
+def test_validation_and_unknown_duration():
+    response = client.post("/recommend", json={"resume": "private resumé " * 3000})
+    assert response.status_code == 422
+    assert "private" not in response.text
+    response = client.post("/recommend", json={"resume": "Backend Engineer Python"})
+    assert response.status_code == 200
+    row = response.json()["results"][0]
+    assert row["experience_alignment"]["candidate_band"] is None
+    assert "level" not in row["score_points"]
+    assert abs(sum(row["score_points"].values()) - row["score"]) <= .003

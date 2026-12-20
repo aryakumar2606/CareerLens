@@ -1,11 +1,21 @@
 import os
 from typing import Literal
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from src.extract import extract
+from src.extract import ProviderError, extract
 from src.rank import catalog, rank
 
 app = FastAPI(title="CareerLens")
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    # Report field errors without echoing resume or review contents.
+    detail = [{key: error[key] for key in ("loc", "msg", "type")} for error in exc.errors()]
+    return JSONResponse(status_code=422, content={"detail": detail})
+
 
 
 class Evidence(BaseModel):
@@ -35,6 +45,8 @@ def health():
 def parse(kind: Literal["job", "review", "resume"], document: Document):
     try:
         return extract(kind, document.text)
+    except ProviderError as exc:
+        raise HTTPException(502, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -76,6 +88,8 @@ def compare(data: Comparison):
     """Rank user-supplied employer vacancies without modifying the catalog."""
     from src.rank import terms
     candidate = parse("resume", Document(text=data.resume))
+    if not candidate.skills:
+        raise HTTPException(422, "Include recognizable skills in your resume.")
     known = {s.casefold() for s in candidate.skills}
     wants = terms(data.preferences)
     rows = []

@@ -61,6 +61,8 @@ def build(data=DATA, target=DB):
             rows = records(raw / "matches.csv", ["job_id", "relevant_resume_ids"])
             con.executemany("INSERT OR IGNORE INTO matches VALUES (?, ?)",
                             ((rid, r["job_id"]) for r in rows for rid in r["relevant_resume_ids"]))
+        if con.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("SQLite foreign-key check failed")
         if con.execute("PRAGMA integrity_check").fetchone() != ("ok",):
             raise ValueError("SQLite integrity check failed")
 

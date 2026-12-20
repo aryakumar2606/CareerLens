@@ -55,6 +55,6 @@ select settings on a separate validation split.
 
 ## Observed run
 
-On Windows with Python 3.13.1, TensorFlow 2.22 and Keras 3.16 completed three epochs on 8,000 pairs. Final training MSE was 0.0547. This is training loss, not retrieval accuracy. The Keras bidirectional layer and its two LSTMs issued masking warnings. Padding behavior needs a dedicated invariance test before relying on that baseline. PyTorch 2.16 and sentence-transformers 6.3 loaded all-MiniLM-L6-v2 locally.
+On Windows with Python 3.13.1, TensorFlow 2.22 and Keras 3.16 completed three epochs on 8,000 pairs. Final training MSE was 0.0547. This is training loss, not retrieval accuracy. The original Keras run issued mask propagation warnings. The current model passes the timestep mask explicitly, declares no output mask on the final vectors, and has a padding invariance regression test. PyTorch 2.16 and sentence-transformers 6.3 loaded all-MiniLM-L6-v2 locally.
 
 Re-ranking raised BiLSTM hits from 13 to 21 and reduced MiniLM hits from 18 to 15. The weights are heuristics and may suppress useful semantic matches. Hybrid remains the default because it found 20 hits with much lower warm latency. A one-hit difference on 100 profiles does not establish superiority. Some timing runs overlapped other local workloads.

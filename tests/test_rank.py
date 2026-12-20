@@ -7,9 +7,9 @@ from src.evaluate import evaluate
 
 class RankingTests(unittest.TestCase):
     def test_explanation_math(self):
-        job = dict(job_id="1", industry="Retail", seniority="Junior",
+        job = dict(job_id="1", job_title="Tester", industry="Retail", seniority="Junior",
                    must_have_skills=["a", "b", "c", "d"], nice_to_have_skills=[])
-        profile = dict(role="Tester", skills=["A", "B", "c"], years_experience=None)
+        profile = dict(role="Tester", skills=["A", "B", "c"], years_experience=0)
         with patch("src.rank.catalog", return_value=[job]), patch("src.rank.index") as index:
             index.return_value.return_value = np.array([.5])
             result = rank(profile)[0]

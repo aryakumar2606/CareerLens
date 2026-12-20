@@ -38,3 +38,14 @@ class NeuralTests(unittest.TestCase):
     def test_torch(self):
         score = neural.scorer("torch", ["Python scripts", "car sales"])
         self.assertAlmostEqual(float(score("Python scripts")[0]), 1., places=5)
+
+def test_padding_is_ignored():
+    tf = __import__("pytest").importorskip("tensorflow")
+    from src.tf_layers import FinalStateBiLSTM, FinalStateLSTM
+
+    layer = FinalStateBiLSTM(FinalStateLSTM(3))
+    short = tf.constant([[[1.0], [2.0]]])
+    padded = tf.constant([[[1.0], [2.0], [100.0], [-100.0]]])
+    before = layer(short, mask=tf.constant([[True, True]]))
+    after = layer(padded, mask=tf.constant([[True, True, False, False]]))
+    np.testing.assert_allclose(before.numpy(), after.numpy(), atol=1e-6)

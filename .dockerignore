@@ -1,6 +1,8 @@
 **
 !requirements.txt
 !launch.py
+!.streamlit/
+!.streamlit/config.toml
 !src/
 !src/*.py
 !backend/
