@@ -19,3 +19,7 @@ data/raw/
 
 # IDE
 .vscode/
+*.log
+*.sqlite3
+models/
+.cache/
