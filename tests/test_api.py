@@ -64,3 +64,19 @@ def test_compare_amazon_title_skill_aliases_and_phrases():
     data["resume"] += " Built models with sklearn and natural language processing."
     row = client.post("/compare", json=data).json()[0]
     assert row["gaps"] == [] and row["score"] == 100
+
+def test_compare_corrects_review_typos_and_explains_vague_concern():
+    response = client.post("/compare", json=dict(
+        resume="Data Analyst with Python and SQL.",
+        preferences="salry, flexible hours",
+        openings=[dict(company="Example", description="Data Analyst. Requires Python and SQL.",
+                       review="good salry, but bad")],
+    ))
+    assert response.status_code == 200
+    row = response.json()[0]
+    assert row["pros"] == ["good salary"]
+    assert row["preference_terms"] == ["salary"]
+    assert row["review_explanation"] == [
+        "The reviewer describes the salary as good.",
+        "The review raises a concern without saying what went wrong.",
+    ]

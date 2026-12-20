@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from src.extract import ProviderError, extract, skill_key
 from src.rank import catalog, rank
+from src.review import correct_review_spelling, explain_review
 
 app = FastAPI(title="CareerLens")
 
@@ -97,13 +98,15 @@ def compare(data: Comparison):
     if not candidate.skills:
         raise HTTPException(422, "Include recognizable skills in your resume.")
     known = {skill_key(skill) for skill in candidate.skills}
-    wants = dict.fromkeys(phrase.strip() for phrase in re.split(r"[,;\n]", data.preferences) if phrase.strip())
+    priorities = correct_review_spelling(data.preferences)
+    wants = dict.fromkeys(phrase.strip() for phrase in re.split(r"[,;\n]", priorities) if phrase.strip())
     rows = []
     for opening in data.openings:
         job = parse("job", Document(text=opening.description))
         if not job.skills:
             raise HTTPException(422, "Include recognizable skills in each job description.")
-        review = parse("review", Document(text=opening.review)) if opening.review.strip() else None
+        review_text = correct_review_spelling(opening.review)
+        review = parse("review", Document(text=review_text)) if review_text.strip() else None
         pros = review.pros if review else []
         cons = review.cons if review else []
         overlap = [phrase for phrase in wants
@@ -118,6 +121,6 @@ def compare(data: Comparison):
             company=opening.company, role=job.role, score=round(100 * (coverage + bonus), 2),
             coverage=coverage, workplace_bonus=round(100 * bonus, 2), matched=matched,
             gaps=gaps, skills=skills, pros=pros, cons=cons, preference_terms=overlap,
-            review_provided=review is not None,
+            review_provided=review is not None, review_explanation=explain_review(pros, cons),
         ))
     return sorted(rows, key=lambda row: -row["score"])[:5]

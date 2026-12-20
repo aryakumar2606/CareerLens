@@ -195,14 +195,15 @@ with st.expander("Compare job postings you found"):
                     gap_col.write(", ".join(gaps) or "All recognized skills matched")
                     if item.get("workplace_bonus"):
                         st.caption(f"Review bonus · +{item['workplace_bonus']:.2f} points")
-                    if item["pros"] or item["cons"] or item.get("review_provided"):
-                        st.markdown("**Workplace review**")
-                        for label, excerpts in (("Positive", item["pros"]), ("Concern", item["cons"])):
-                            for excerpt in excerpts:
-                                st.write(f"{label} · {excerpt}")
+                    if item.get("review_provided"):
+                        st.markdown("**What the workplace review says**")
+                        explanation = item.get("review_explanation", [])
+                        if explanation:
+                            st.write(" ".join(explanation))
+                        else:
+                            st.caption("No clear positive or negative details were recognized in the excerpt.")
                         if item["preference_terms"]:
-                            st.caption("Matching priorities · " + ", ".join(item["preference_terms"]))
-                        if not item["pros"] and not item["cons"]:
-                            st.caption("No clear positive or negative excerpts were recognized.")
+                            priorities = ", ".join(item["preference_terms"])
+                            st.caption(f"The positive feedback mentions these priorities you entered: {priorities}.")
         except ValueError as exc:
             st.error(str(exc))

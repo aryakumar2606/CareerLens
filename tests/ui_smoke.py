@@ -59,9 +59,15 @@ with patch("requests.get", get), patch("requests.post", post):
         "Junior Machine Learning Engineer. Requires Python, Scikit-learn, TensorFlow, NLP, "
         "Pandas and machine learning fundamentals."
     )
+    app.text_area(key="review_0").set_value("good salry, but bad")
     app.button[1].click().run()
     assert not app.exception and not app.error
     assert any("Junior Machine Learning Engineer" in item.value for item in app.caption)
     assert any("Scikit-learn" in item.value for item in app.markdown)
     assert not app.json
+    assert any(
+        "The reviewer describes the salary as good." in item.value
+        and "without saying what went wrong" in item.value
+        for item in app.markdown
+    )
     print("Amazon card displayed the supplied role and skill gaps without raw JSON")
