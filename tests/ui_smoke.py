@@ -36,3 +36,19 @@ with patch("requests.get", get), patch("requests.post", post):
     assert not app.exception and not app.error, (app.exception, app.error)
     assert len(app.subheader) == 5
     print("Valid PDF produced five results; invalid PDF was rejected")
+
+
+with patch("requests.get", get), patch("requests.post", post):
+    app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
+    legacy = client.post("/recommend", json={"resume": "Data Analyst with Python and SQL"}).json()
+    for row in legacy["results"]:
+        for key in ("experience_alignment", "role_alignment", "score_points"):
+            row.pop(key)
+    app.session_state["recommendations"] = legacy
+    app.run()
+    assert not app.exception
+    assert "older format" in app.warning[0].value
+    app.button[0].click().run()
+    app.button[1].click().run()
+    assert not app.exception and len(app.subheader) == 5
+    print("Legacy results were cleared and a new search recovered")

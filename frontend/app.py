@@ -121,7 +121,16 @@ with input_col:
 with result_col:
     st.header("Recommended jobs")
     result = st.session_state.get("recommendations")
-    if result:
+    if result and any(
+        not {"experience_alignment", "role_alignment", "score_points"} <= row.keys()
+        for row in result["results"]
+    ):
+        st.session_state.pop("recommendations", None)
+        st.warning(
+            "These recommendations use an older format. Submit the resume again. "
+            "If this message repeats, restart the CareerLens API from the current checkout."
+        )
+    elif result:
         profile = result["profile"]
         with st.expander("Extracted profile", expanded=True):
             st.write(profile["role"] or "Role unknown")
