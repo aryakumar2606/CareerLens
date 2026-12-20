@@ -6,7 +6,6 @@ import streamlit as st
 from frontend.resume_pdf import read_resume_pdf
 
 API = os.getenv("CAREERLENS_API", "http://127.0.0.1:8000")
-DEMO = "Backend Engineer with 2 years of experience. Skills: Java, Python and Docker."
 COMPONENTS = {
     "required": "Required skills", "cosine": "Text similarity", "optional": "Optional skills",
     "level": "Experience band", "workplace": "Workplace preference",
@@ -91,10 +90,6 @@ if status["remote"]:
 input_col, result_col = st.columns([2, 3], gap="large")
 with input_col:
     st.header("Your resume")
-    if st.button("Load sample resume"):
-        st.session_state["resume_format"] = "Paste text"
-        st.session_state["resume_text"] = DEMO
-        st.session_state.pop("recommendations", None)
     source = st.radio("Resume format", ["Paste text", "Upload PDF"], horizontal=True, key="resume_format")
     if source == "Upload PDF":
         file = st.file_uploader("Searchable PDF", type="pdf", help="Up to 5 MB and 12 pages.")
@@ -144,23 +139,27 @@ with result_col:
         for row in result["results"]:
             show_result(row)
     else:
-        st.info("Add a resume, or load the sample, to see your matches.")
+        st.info("Paste your resume or upload a searchable PDF, then choose Find my matches.")
 
 with st.expander("Compare job postings you found"):
     st.caption("Paste up to 10 job descriptions to see how your resume fits each opening.")
+    count = st.number_input("Number of postings", min_value=1, max_value=10, value=2)
     with st.form("compare"):
-        openings = st.data_editor(
-            [{"company": "", "description": "", "review": ""}],
-            num_rows="dynamic", hide_index=True,
-            column_config={
-                "company": st.column_config.TextColumn("Company", max_chars=100),
-                "description": st.column_config.TextColumn("Job description", max_chars=6000),
-                "review": st.column_config.TextColumn(
-                    "Workplace review (optional)", max_chars=5000,
-                    help="Paste an employee review to surface workplace positives and concerns."
-                ),
-            },
-        )
+        openings = []
+        for index in range(count):
+            with st.container(border=True):
+                st.markdown(f"**Posting {index + 1}**")
+                company = st.text_input("Company", key=f"company_{index}", max_chars=100)
+                description_col, review_col = st.columns([3, 2])
+                description = description_col.text_area(
+                    "Job description", key=f"description_{index}", height=150, max_chars=6000,
+                    placeholder="Paste the job title and requirements.",
+                )
+                review = review_col.text_area(
+                    "Workplace review (optional)", key=f"review_{index}", height=150, max_chars=5000,
+                    placeholder="Paste a review to compare workplace priorities.",
+                )
+                openings.append(dict(company=company, description=description, review=review))
         preferences = st.text_input(
             "Workplace priorities (optional)", placeholder="Flexible hours, mentoring", max_chars=500,
             help="CareerLens looks for these priorities in the review excerpts you supply."
@@ -177,16 +176,33 @@ with st.expander("Compare job postings you found"):
                     missing = "a company name" if not entry["company"] else "a job description"
                     raise ValueError(f"Posting {number} needs {missing}.")
             rows = request("/compare", dict(resume=resume, preferences=preferences, openings=entries))
+            st.subheader("Comparison results")
+            st.caption("Scores reflect recognized skills in the supplied posting. Review evidence can add a small bonus.")
             for item in rows:
                 with st.container(border=True):
-                    st.subheader(f"{item['company']} · {item['score']:.1f}/100")
-                    st.write(item["role"] or "Role unknown")
-                    st.write("Skills to develop", ", ".join(item["gaps"]) or "None identified")
-                    if item["pros"]:
-                        st.write("Positive excerpts", item["pros"])
-                    if item["cons"]:
-                        st.write("Concerns", item["cons"])
-                    if item["preference_terms"]:
-                        st.write("Workplace priorities found", item["preference_terms"])
+                    title, score = st.columns([4, 1])
+                    title.subheader(item["company"])
+                    title.caption(item["role"] or "Job title could not be extracted")
+                    score.metric("Match score", f"{item['score']:.1f}/100")
+                    gaps = item["gaps"]
+                    matched = [skill for skill in item["skills"] if skill not in gaps]
+                    coverage = len(matched) / len(item["skills"])
+                    st.progress(coverage, text=f"{len(matched)} of {len(item['skills'])} recognized skills matched")
+                    found_col, gap_col = st.columns(2)
+                    found_col.markdown("**Found on your resume**")
+                    found_col.write(", ".join(matched) or "None of the recognized skills")
+                    gap_col.markdown("**Missing from your resume**")
+                    gap_col.write(", ".join(gaps) or "All recognized skills matched")
+                    if item.get("workplace_bonus"):
+                        st.caption(f"Review bonus · +{item['workplace_bonus']:.2f} points")
+                    if item["pros"] or item["cons"] or item.get("review_provided"):
+                        st.markdown("**Workplace review**")
+                        for label, excerpts in (("Positive", item["pros"]), ("Concern", item["cons"])):
+                            for excerpt in excerpts:
+                                st.write(f"{label} · {excerpt}")
+                        if item["preference_terms"]:
+                            st.caption("Matching priorities · " + ", ".join(item["preference_terms"]))
+                        if not item["pros"] and not item["cons"]:
+                            st.caption("No clear positive or negative excerpts were recognized.")
         except ValueError as exc:
             st.error(str(exc))

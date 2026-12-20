@@ -38,3 +38,29 @@ def test_validation_and_unknown_duration():
     assert row["experience_alignment"]["candidate_band"] is None
     assert "level" not in row["score_points"]
     assert abs(sum(row["score_points"].values()) - row["score"]) <= .003
+
+def test_compare_amazon_title_skill_aliases_and_phrases():
+    posting = (
+        "Junior Machine Learning Engineer. Requires Python, Scikit-learn, TensorFlow, NLP, "
+        "Pandas and machine learning fundamentals."
+    )
+    data = dict(
+        resume="Data Analyst. Python, Pandas, TensorFlow and machine learning.",
+        preferences="career growth, flexible working hours, remote work",
+        openings=[dict(company="Amazon", description=posting,
+                       review="xcellent technical exposure and career growth, but demanding deadlines and high workload.")],
+    )
+    response = client.post("/compare", json=data)
+    assert response.status_code == 200
+    row = response.json()[0]
+    assert row["role"] == "Junior Machine Learning Engineer"
+    assert len(row["skills"]) == 6
+    assert row["matched"] == ["Machine Learning", "Pandas", "Python", "TensorFlow"]
+    assert row["gaps"] == ["NLP", "Scikit-learn"]
+    assert row["coverage"] == 4 / 6
+    assert row["preference_terms"] == ["career growth"]
+    assert row["cons"] == ["demanding deadlines and high workload"]
+
+    data["resume"] += " Built models with sklearn and natural language processing."
+    row = client.post("/compare", json=data).json()[0]
+    assert row["gaps"] == [] and row["score"] == 100

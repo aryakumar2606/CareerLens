@@ -27,7 +27,7 @@ In another activated terminal run `python -m streamlit run frontend/app.py --ser
 
 1. Paste “Backend Engineer with 2 years using Java, Python and Docker” or upload a searchable PDF. Scans need external OCR. Enter healthcare as an interest and flexible as a preference.
 2. Choose Find my matches. Inspect the parsed profile, skill gaps, and score breakdown on each card.
-3. To assess openings you found elsewhere, expand Compare job postings you found. Add company names and job descriptions. An optional employee review can add workplace context to an individual posting.
+3. To assess openings you found elsewhere, expand Compare job postings you found. Select the number of postings, then enter a company name and description in each card. An optional employee review can add workplace context to an individual posting.
 
 ## Learn the system
 

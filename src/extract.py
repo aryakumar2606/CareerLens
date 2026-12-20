@@ -43,17 +43,50 @@ class Review(Record):
 SCHEMAS = {"resume": Resume, "job": Job, "review": Review}
 
 
+SKILL_ALIASES = {
+    "Scikit-learn": ("scikit learn", "sklearn"),
+    "NLP": ("natural language processing", "natural-language processing"),
+    "Machine Learning": ("machine learning fundamentals",),
+}
+
+
+def skill_key(skill):
+    """Compare equivalent names while keeping related skills distinct."""
+    name = skill.strip().casefold()
+    for canonical, aliases in SKILL_ALIASES.items():
+        if name in {canonical.casefold(), *aliases}:
+            return canonical.casefold()
+    return name
+
+
+def posting_heading(text):
+    """Use a short title-like opening line exactly as supplied."""
+    heading = re.split(r"[.\n;]|\s+(?:requires?|requirements)\b", text.strip(), maxsplit=1, flags=re.I)[0]
+    heading = re.sub(r"^(?:job title|title|position|role):\s*", "", heading, flags=re.I).strip()
+    if re.fullmatch(
+        r"(?:[\w&/+#-]+\s+){0,9}(?:engineer|developer|analyst|scientist|designer|"
+        r"manager|specialist|architect|consultant|intern|researcher|associate)",
+        heading, re.I,
+    ):
+        if not re.match(r"(?:we|you|our|join|looking|hiring|seeking)\b", heading, re.I):
+            return heading
+    return ""
+
+
 @lru_cache(maxsize=1)
 def vocabulary():
     from database.db import jobs
 
     roles = set()
     skills = {"Python", "SQL", "Java", "C++", "C#", "Git", "JavaScript",
-              "Machine Learning", "React", "Excel", "TensorFlow", "PyTorch"}
+              "Machine Learning", "React", "Excel", "TensorFlow", "PyTorch",
+              "Data Structures", "Algorithms", "Pandas", *SKILL_ALIASES}
     for job in jobs():
         roles.add(job["job_title"])
         skills.update(job["must_have_skills"] + job["nice_to_have_skills"])
-    return sorted(roles, key=lambda s: (-len(s), s)), sorted(skills)
+    canonical = {name.casefold(): name for name in SKILL_ALIASES}
+    unique = {skill_key(skill): canonical.get(skill_key(skill), skill) for skill in sorted(skills)}
+    return sorted(roles, key=lambda s: (-len(s), s)), sorted(unique.values())
 
 
 def mentions(text, token):
@@ -109,8 +142,8 @@ def local_review(text):
         if section is not None:
             section.append(quote)
             continue
-        positive = re.search(r"\b(great|good|excellent|supportive|flexible|friendly|helpful|amazing)\b", quote, re.I)
-        negative = re.search(r"\b(poor|bad|toxic|low|stressful|overworked|long hours|overtime|terrible)\b", quote, re.I)
+        positive = re.search(r"\b(great|good|e?xcellent|supportive|flexible|friendly|helpful|amazing)\b", quote, re.I)
+        negative = re.search(r"\b(poor|bad|toxic|low|stressful|overworked|long hours|overtime|terrible|demanding deadlines|high workload)\b", quote, re.I)
         if bool(positive) != bool(negative) and not re.search(r"\b(not|no|never)\b", quote, re.I):
             (pros if positive else cons).append(quote)
     return Review(pros=pros, cons=cons)
@@ -174,7 +207,9 @@ def extract(kind: str, text: str) -> Resume | Job | Review:
     candidates = [(match.start(), -len(role), role)
                   for role in roles if (match := mentions(text, role))]
     role = min(candidates)[2] if candidates else ""
-    found = [skill for skill in skills if skill_mentioned(text, skill)]
+    found = [skill for skill in skills if any(
+        skill_mentioned(text, term) for term in (skill, *SKILL_ALIASES.get(skill, ()))
+    )]
     if kind == "job":
-        return Job(role=role, skills=found)
+        return Job(role=posting_heading(text) or role, skills=found)
     return Resume(role=role, skills=found, years=experience(text, role))

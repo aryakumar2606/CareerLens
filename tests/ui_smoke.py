@@ -19,20 +19,20 @@ def post(url, json, **kwargs):
 
 with patch("requests.get", get), patch("requests.post", post):
     app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
+    app.text_area(key="resume_text").set_value("Backend Engineer. Python Java Docker.").run()
     app.button[0].click().run()
-    app.button[1].click().run()
     assert not app.exception and not app.error, (app.exception, app.error)
     assert len(app.subheader) == 5
-    print("Sample text produced five results")
+    print("Pasted resume produced five results")
 
     app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
     app.radio[0].set_value("Upload PDF").run()
     app.file_uploader[0].upload("bad.pdf", b"broken", "application/pdf").run()
-    assert "not a PDF" in app.error[0].value and app.button[1].disabled
+    assert "not a PDF" in app.error[0].value and app.button[0].disabled
     app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
     app.radio[0].set_value("Upload PDF").run()
     app.file_uploader[0].upload("resume.pdf", pdf("Backend Engineer with 2 years of experience. Python Java Docker"), "application/pdf").run()
-    app.button[1].click().run()
+    app.button[0].click().run()
     assert not app.exception and not app.error, (app.exception, app.error)
     assert len(app.subheader) == 5
     print("Valid PDF produced five results; invalid PDF was rejected")
@@ -48,21 +48,20 @@ with patch("requests.get", get), patch("requests.post", post):
     app.run()
     assert not app.exception
     assert "older format" in app.warning[0].value
+    app.text_area(key="resume_text").set_value("Backend Engineer. Python Java Docker.").run()
     app.button[0].click().run()
-    app.button[1].click().run()
     assert not app.exception and len(app.subheader) == 5
     print("Legacy results were cleared and a new search recovered")
 
-
-with patch("requests.get", get), patch("requests.post", post):
-    app = AppTest.from_file("../frontend/app.py", default_timeout=30).run()
-    app.radio[0].set_value("Upload PDF").run()
-    app.button[0].click().run()
-    assert app.radio[0].value == "Paste text"
-    assert "Backend Engineer" in app.text_area[0].value
-    assert not app.selectbox
-    app.button[2].click().run()
-    assert "Add a company name and paste its job description" in app.error[0].value
+    assert all(button.label != "Load sample resume" for button in app.button)
+    app.text_input(key="company_0").set_value("Amazon")
+    app.text_area(key="description_0").set_value(
+        "Junior Machine Learning Engineer. Requires Python, Scikit-learn, TensorFlow, NLP, "
+        "Pandas and machine learning fundamentals."
+    )
     app.button[1].click().run()
-    assert not app.exception and not app.error and len(app.subheader) == 5
-    print("Sample switches from PDF to text; comparison validation is independent")
+    assert not app.exception and not app.error
+    assert any("Junior Machine Learning Engineer" in item.value for item in app.caption)
+    assert any("Scikit-learn" in item.value for item in app.markdown)
+    assert not app.json
+    print("Amazon card displayed the supplied role and skill gaps without raw JSON")
