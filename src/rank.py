@@ -42,12 +42,12 @@ def rank(profile, interests="", preferences="", companies=None, method="hybrid")
     known = {s.casefold() for s in profile["skills"]}
     skills = np.array([coverage(j["must_have_skills"], known) for j in jobs])
     query = profile_text(profile) + " " + interests
-    cosine = np.zeros(len(jobs)) if method == "skills" else np.clip(index(method)(query), 0, 1)
+    cosine = np.zeros(len(jobs)) if method == "skills" else np.clip(index(method.removesuffix("_only"))(query), 0, 1)
     base = skills if method == "skills" else cosine
     rerank = method in ("hybrid", "torch", "tensorflow")
     if rerank:
         base = .65 * skills + .35 * cosine
-    years = float(profile.get("years_experience", 0))
+    years = float(profile.get("years_experience") or 0)
     level = "Junior" if years < 3 else "Mid" if years < 6 else "Senior"
     wants = terms(preferences)
     results = []

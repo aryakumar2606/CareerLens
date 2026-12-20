@@ -36,8 +36,10 @@ if __name__ == "__main__":
     if len(pool) < 100:
         sys.exit("Rebuild database from full raw files first")
     sample = random.Random(42).sample(pool, 100)
-    for method in sys.argv[1:] or ["skills", "tfidf", "hybrid"]:
+    methods = sys.argv[1:] or ["skills", "tfidf", "hybrid"]
+    for method in methods:
+        if method not in {"skills", "tfidf", "hybrid", "torch", "tensorflow", "torch_only", "tensorflow_only"}:
+            sys.exit("Unknown evaluation method")
         report = evaluate(method, sample, labels)
         print(method, {k:v for k,v in report.items() if k != "examples"}, flush=True)
         Path(f"docs/{method}.json").write_text(json.dumps(report, indent=2))
-
