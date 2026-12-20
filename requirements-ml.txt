@@ -1,0 +1,4 @@
+-r requirements.txt
+tensorflow>=2.20
+torch>=2.6
+sentence-transformers>=5
