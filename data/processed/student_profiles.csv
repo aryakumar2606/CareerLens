@@ -1,0 +1,55 @@
+resume_id,role,seniority,years_experience,industry,education,skills,summary,experience_bullets
+R_006252,Backend Engineer,Junior,2,EdTech,BA,['Python' 'Unit Testing' 'OOP' 'Java' 'Docker'],Backend Engineer with 2 years of experience in EdTech.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_004684,Junior Accountant,Junior,0,Gaming,MSc,['Cash Flow' 'Excel' 'Valuation' 'Reporting' 'Forecasting'],Junior Accountant with 0 years of experience in Gaming.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_001731,Performance Marketer,Junior,0,EdTech,BSc,"['Copywriting' 'Email Marketing' 'Conversion Optimization' 'SEO'
+ 'Marketing Analytics']",Performance Marketer with 0 years of experience in EdTech.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_004742,Associate Product Manager,Senior,8,Gaming,MBA,"['Scrum' 'Product Strategy' 'Analytics' 'Prioritization' 'A/B Testing'
+ 'Agile' 'PRD' 'User Research']",Associate Product Manager with 8 years of experience in Gaming.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_004521,Backend Engineer,Mid,6,Cybersecurity,MSc,['Docker' 'Java' 'OOP' 'Databases' 'REST APIs' 'JavaScript'],Backend Engineer with 6 years of experience in Cybersecurity.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_006340,FP&A Analyst,Junior,0,E-commerce,MSc,"['Financial Modeling' 'Cash Flow' 'Budgeting' 'Reporting' 'KPIs'
+ 'Forecasting' 'Accounting']",FP&A Analyst with 0 years of experience in E-commerce.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_000576,BI Analyst,Mid,2,Retail,MBA,['Pandas' 'Data Visualization' 'Power BI' 'Statistics' 'Python' 'Tableau'],BI Analyst with 2 years of experience in Retail.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_005202,Product Manager,Junior,0,Retail,BA,"['Scrum' 'A/B Testing' 'Roadmap' 'Analytics' 'Prioritization' 'PRD'
+ 'Stakeholder Management' 'Product Strategy']",Product Manager with 0 years of experience in Retail.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_006363,Project Manager,Senior,10,Cybersecurity,BSc,"['Process Improvement' 'Jira' 'Risk Management' 'Reporting'
+ 'Cross-functional Coordination' 'Project Planning'
+ 'Stakeholder Communication']",Project Manager with 10 years of experience in Cybersecurity.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_000439,Customer Support Specialist,Senior,8,Gaming,MSc,"['Customer Satisfaction' 'Communication' 'Troubleshooting' 'Ticketing'
+ 'Documentation' 'SLA']",Customer Support Specialist with 8 years of experience in Gaming.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_002750,Product Manager,Mid,4,FinTech,BSc,"['A/B Testing' 'Roadmap' 'PRD' 'Stakeholder Management' 'Agile'
+ 'User Research' 'Product Strategy']",Product Manager with 4 years of experience in FinTech.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_007487,BI Analyst,Senior,10,Gaming,BA,['Excel' 'Python' 'ETL' 'SQL' 'Pandas' 'Tableau'],BI Analyst with 10 years of experience in Gaming.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_005272,Content Marketer,Senior,10,Cybersecurity,High School,"['Marketing Analytics' 'Content Marketing' 'Copywriting' 'Google Ads'
+ 'SEO' 'A/B Testing' 'Email Marketing' 'Landing Pages']",Content Marketer with 10 years of experience in Cybersecurity.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_005653,Software Engineer,Mid,6,Healthcare,BA,['Git' 'Docker' 'Python' 'OOP' 'REST APIs' 'Databases' 'CI/CD' 'Java'],Software Engineer with 6 years of experience in Healthcare.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"
+R_003999,Associate Product Manager,Senior,6,E-commerce,MBA,['Agile' 'Scrum' 'Prioritization' 'Roadmap' 'Product Strategy'],Associate Product Manager with 6 years of experience in E-commerce.,"['Delivered results using structured workflows and clear communication'
+ 'Collaborated with stakeholders to define needs and execute tasks'
+ 'Maintained reporting and documentation to support team performance']"

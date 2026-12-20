@@ -1,0 +1,254 @@
+job_id,job_title,seniority,industry,must_have_skills,nice_to_have_skills,description,responsibilities,requirements
+J_001447,Content Marketer,Mid,Healthcare,['Content Marketing' 'Copywriting' 'A/B Testing' 'Email Marketing' 'SEO'],['Marketing Analytics'],We are hiring a Content Marketer to support teams in Healthcare.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001114,Business Analyst,Mid,Healthcare,['SQL' 'Pandas' 'Data Visualization' 'Tableau' 'Power BI'],['A/B Testing'],We are hiring a Business Analyst to support teams in Healthcare.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001064,Technical Product Manager,Mid,Travel,['Stakeholder Management' 'PRD' 'A/B Testing' 'Agile'],['Prioritization'],We are hiring a Technical Product Manager to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002287,Software Engineer,Mid,E-commerce,['Docker' 'Databases' 'Unit Testing' 'REST APIs'],['OOP'],We are hiring a Software Engineer to support teams in E-commerce.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001537,Marketing Manager,Senior,Healthcare,['Meta Ads' 'Email Marketing' 'Content Marketing'],['Conversion Optimization'],We are hiring a Marketing Manager to support teams in Healthcare.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000668,Backend Engineer,Junior,Gaming,['OOP' 'CI/CD' 'Git' 'Unit Testing' 'REST APIs'],['JavaScript'],We are hiring a Backend Engineer to support teams in Gaming.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001583,BI Analyst,Junior,Travel,['A/B Testing' 'Data Visualization' 'Pandas' 'Excel' 'Tableau'],['ETL'],We are hiring a BI Analyst to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002404,Program Coordinator,Junior,EdTech,"['Timeline Management' 'Cross-functional Coordination'
+ 'Stakeholder Communication']",['Process Improvement'],We are hiring a Program Coordinator to support teams in EdTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000497,Program Coordinator,Senior,Cybersecurity,"['Jira' 'Asana' 'Timeline Management' 'Project Planning'
+ 'Stakeholder Communication']",['Reporting'],We are hiring a Program Coordinator to support teams in Cybersecurity.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002480,Customer Success Associate,Senior,Gaming,['Ticketing' 'Root Cause Analysis' 'Customer Satisfaction' 'Escalations'],['Zendesk'],We are hiring a Customer Success Associate to support teams in Gaming.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000471,Product Manager,Junior,E-commerce,['Scrum' 'A/B Testing' 'User Research'],['Analytics'],We are hiring a Product Manager to support teams in E-commerce.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000246,Associate Product Manager,Senior,Travel,['Prioritization' 'A/B Testing' 'Product Strategy'],['Roadmap'],We are hiring a Associate Product Manager to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000923,Customer Support Specialist,Junior,FinTech,"['Customer Satisfaction' 'Intercom' 'Zendesk' 'Troubleshooting'
+ 'Root Cause Analysis']",['SLA'],We are hiring a Customer Support Specialist to support teams in FinTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001131,Data Analyst,Mid,FinTech,['Statistics' 'A/B Testing' 'SQL' 'Power BI' 'Excel'],['ETL'],We are hiring a Data Analyst to support teams in FinTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000670,Backend Engineer,Mid,Retail,['OOP' 'Python' 'Unit Testing'],['REST APIs'],We are hiring a Backend Engineer to support teams in Retail.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000916,Product Manager,Senior,Cybersecurity,['Prioritization' 'Agile' 'User Research'],['Scrum'],We are hiring a Product Manager to support teams in Cybersecurity.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001414,Software Engineer,Senior,SaaS,['Python' 'Git' 'Java' 'OOP'],['CI/CD'],We are hiring a Software Engineer to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001606,BI Analyst,Mid,SaaS,['A/B Testing' 'Excel' 'Data Visualization' 'Tableau'],['SQL'],We are hiring a BI Analyst to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000402,Data Analyst,Senior,Cybersecurity,['A/B Testing' 'ETL' 'Pandas' 'Power BI' 'Tableau'],['Data Visualization'],We are hiring a Data Analyst to support teams in Cybersecurity.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001103,FP&A Analyst,Mid,SaaS,['Budgeting' 'Forecasting' 'Variance Analysis' 'Reporting' 'Cash Flow'],['Valuation'],We are hiring a FP&A Analyst to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002072,Data Analyst,Junior,Travel,['Power BI' 'Pandas' 'SQL' 'Python'],['A/B Testing'],We are hiring a Data Analyst to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000719,Associate Product Manager,Senior,Logistics,['Scrum' 'Stakeholder Management' 'Roadmap'],['PRD'],We are hiring a Associate Product Manager to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002011,Data Analyst,Senior,Logistics,['Data Visualization' 'Excel' 'Tableau'],['ETL'],We are hiring a Data Analyst to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002436,Marketing Manager,Junior,Cybersecurity,['Copywriting' 'SEO' 'Landing Pages'],['Meta Ads'],We are hiring a Marketing Manager to support teams in Cybersecurity.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000196,Software Engineer,Mid,Gaming,['CI/CD' 'Git' 'OOP' 'Docker'],['Databases'],We are hiring a Software Engineer to support teams in Gaming.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000891,Business Analyst,Junior,Retail,['Excel' 'Power BI' 'A/B Testing'],['Python'],We are hiring a Business Analyst to support teams in Retail.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001264,Financial Analyst,Junior,SaaS,['Forecasting' 'Reporting' 'KPIs' 'Financial Modeling'],['Budgeting'],We are hiring a Financial Analyst to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001034,Financial Analyst,Junior,Logistics,['Reporting' 'Cash Flow' 'Accounting' 'KPIs' 'Valuation'],['Variance Analysis'],We are hiring a Financial Analyst to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001325,BI Analyst,Mid,Travel,['Data Visualization' 'Excel' 'Tableau' 'Pandas' 'ETL'],['A/B Testing'],We are hiring a BI Analyst to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000509,Content Marketer,Mid,FinTech,['Copywriting' 'Marketing Analytics' 'Conversion Optimization'],['Landing Pages'],We are hiring a Content Marketer to support teams in FinTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001427,Product Manager,Junior,Travel,['Scrum' 'Prioritization' 'Stakeholder Management'],['PRD'],We are hiring a Product Manager to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000194,BI Analyst,Senior,Travel,['SQL' 'Excel' 'ETL' 'Data Visualization'],['Python'],We are hiring a BI Analyst to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001179,Business Analyst,Junior,Healthcare,['ETL' 'Excel' 'Data Visualization' 'Tableau' 'Python'],['A/B Testing'],We are hiring a Business Analyst to support teams in Healthcare.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002032,Financial Analyst,Mid,FinTech,['KPIs' 'Budgeting' 'Forecasting' 'Valuation'],['Excel'],We are hiring a Financial Analyst to support teams in FinTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000932,BI Analyst,Senior,EdTech,['A/B Testing' 'Excel' 'Tableau' 'Data Visualization' 'ETL'],['Statistics'],We are hiring a BI Analyst to support teams in EdTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001124,Full Stack Engineer,Junior,Cybersecurity,['Python' 'OOP' 'Unit Testing' 'Databases'],['JavaScript'],We are hiring a Full Stack Engineer to support teams in Cybersecurity.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001822,Financial Analyst,Junior,E-commerce,['Variance Analysis' 'Budgeting' 'Forecasting' 'Excel'],['Accounting'],We are hiring a Financial Analyst to support teams in E-commerce.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001366,Account Executive,Junior,Logistics,['Discovery Calls' 'Forecasting' 'Lead Generation' 'CRM' 'Closing'],['Account Management'],We are hiring a Account Executive to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001992,Operations Manager,Mid,E-commerce,['Asana' 'Jira' 'Process Improvement' 'Risk Management' 'KPIs'],['Stakeholder Communication'],We are hiring a Operations Manager to support teams in E-commerce.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001258,Associate Product Manager,Mid,EdTech,['A/B Testing' 'PRD' 'Analytics' 'User Research'],['Stakeholder Management'],We are hiring a Associate Product Manager to support teams in EdTech.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002274,Financial Analyst,Junior,Travel,['Cash Flow' 'Forecasting' 'Variance Analysis' 'KPIs'],['Reporting'],We are hiring a Financial Analyst to support teams in Travel.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001273,Project Manager,Junior,SaaS,['Jira' 'Asana' 'Process Improvement'],['KPIs'],We are hiring a Project Manager to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001936,FP&A Analyst,Senior,Healthcare,['Cash Flow' 'Financial Modeling' 'Excel' 'KPIs'],['Forecasting'],We are hiring a FP&A Analyst to support teams in Healthcare.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001266,Program Coordinator,Mid,SaaS,['KPIs' 'Process Improvement' 'Project Planning'],['Cross-functional Coordination'],We are hiring a Program Coordinator to support teams in SaaS.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000772,Account Executive,Junior,Gaming,['Outbound Outreach' 'Forecasting' 'Lead Generation' 'Pipeline Management'],['CRM'],We are hiring a Account Executive to support teams in Gaming.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001608,Full Stack Engineer,Mid,Logistics,['Java' 'CI/CD' 'Databases' 'Git' 'REST APIs'],['Docker'],We are hiring a Full Stack Engineer to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001311,Project Manager,Mid,Logistics,['Process Improvement' 'Asana' 'Cross-functional Coordination' 'Jira'],['Stakeholder Communication'],We are hiring a Project Manager to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_000134,Content Marketer,Junior,Logistics,['Email Marketing' 'Meta Ads' 'Landing Pages'],['A/B Testing'],We are hiring a Content Marketer to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_001855,Software Engineer,Junior,Logistics,['Git' 'OOP' 'CI/CD' 'REST APIs'],['Java'],We are hiring a Software Engineer to support teams in Logistics.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
+J_002399,Marketing Manager,Junior,Retail,['Google Ads' 'Landing Pages' 'Marketing Analytics' 'Meta Ads'],['A/B Testing'],We are hiring a Marketing Manager to support teams in Retail.,"['Deliver high-quality work aligned with goals and timelines'
+ 'Collaborate with stakeholders and communicate progress clearly'
+ 'Improve processes and contribute to measurable outcomes']","['Relevant experience and ability to learn quickly'
+ 'Strong communication and ownership mindset'
+ 'Comfort working with tools, data, and cross-functional teams']"
