@@ -247,7 +247,12 @@ def compare_postings():
                     st.caption("Based on the supplied excerpt. CareerLens does not verify employer reviews.")
 
 
-st.set_page_config(page_title="CareerLens", page_icon="🔎", layout="wide")
+# A transparent favicon keeps the browser tab visually text-only.
+st.set_page_config(
+    page_title="CareerLens",
+    page_icon='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"></svg>',
+    layout="wide",
+)
 st.markdown(STYLES, unsafe_allow_html=True)
 # Keep committed form values when the sidebar switches pages.
 for key in list(st.session_state.keys()):
