@@ -1,4 +1,5 @@
 """CareerLens Streamlit workspace."""
+from hashlib import sha256
 import os
 import re
 
@@ -99,14 +100,24 @@ def intake():
             file = st.file_uploader("Searchable PDF", type="pdf", help="Up to 5 MB and 12 pages.")
             if file:
                 try:
-                    resume = read_resume_pdf(file.getvalue())
+                    data = file.getvalue()
+                    digest = sha256(data).digest()
+                    cached = st.session_state.get("pdf_preview")
+                    if cached is None or cached[0] != digest:
+                        st.session_state.pop("pdf_preview", None)
+                        cached = (digest, read_resume_pdf(data))
+                        st.session_state["pdf_preview"] = cached
+                    resume = cached[1]
                     filename = file.name
                     st.caption(f"{filename} · {len(resume):,} characters extracted")
                     with st.expander("Preview extracted text"):
                         st.text(resume)
                 except ValueError as exc:
                     st.error(str(exc))
+            else:
+                st.session_state.pop("pdf_preview", None)
         else:
+            st.session_state.pop("pdf_preview", None)
             resume = st.text_area("Resume text", key="resume_text", height=160, max_chars=30000)
         if st.button("Extract profile", key="extract_profile", type="primary", disabled=not resume.strip()):
             try:

@@ -111,11 +111,11 @@ docker run --rm --name careerlens -p 127.0.0.1:7860:7860 careerlens:release
 
 Open [CareerLens in Docker](http://127.0.0.1:7860/), run the demo workflow with synthetic input, then in another terminal run `docker inspect --format '{{.State.Health.Status}}' careerlens`. Expect `healthy` after startup. The image seeds sample data at build time, runs as a non-root user, and keeps FastAPI on loopback inside the container. The Docker context excludes virtual environments, raw datasets, model weights, generated SQLite files, and secrets.
 
-The image defaults to text-only mode. To test a trusted PDF locally in Docker, add `-e CAREERLENS_TEXT_ONLY=0` to the loopback-only Docker command. Running from the Python checkout keeps uploads enabled unless `CAREERLENS_TEXT_ONLY=1` is set.
+The image defaults to text-only mode and verifies Linux PDF worker limits during the build. To verify PDF parsing locally in Docker, add `-e CAREERLENS_TEXT_ONLY=0` to the loopback-only Docker command. Running from the Python checkout keeps uploads enabled unless `CAREERLENS_TEXT_ONLY=1` is set. The Linux worker uses kernel limits. On Windows, local parsing has a subprocess timeout and concurrency limit, with no Linux CPU or address-space caps.
 
 ### Render portfolio demo
 
-Connect the GitHub branch containing the tested release to a Docker Web Service. Keep the root directory and Docker command blank, select `./Dockerfile` with build context `.`, and set `PORT=7860` and `CAREERLENS_TEXT_ONLY=1`. Set the health check to `/_stcore/health` and turn Auto-Deploy off. Leave `CAREERLENS_API` and all `CAREERLENS_LLM_*` values unset. Test with fictional or de-identified text. The Free Web Service has a public URL, and disabling PDF parsing does not add authentication or rate limits.
+Connect the GitHub branch containing the tested release to a Docker Web Service. Keep the root directory and Docker command blank, select `./Dockerfile` with build context `.`, and set `PORT=7860`. Keep `CAREERLENS_TEXT_ONLY=1` for the first build of the updated revision. After the Docker build and health check pass, set `CAREERLENS_TEXT_ONLY=0` and manually deploy to enable bounded PDF parsing. Leave `CAREERLENS_REQUIRE_PDF_LIMITS=1` (the image default). Set the health check to `/_stcore/health` and turn Auto-Deploy off. Leave `CAREERLENS_API` and all `CAREERLENS_LLM_*` values unset. Test with fictional or de-identified text. The Free Web Service has a public URL, and the worker limits do not add authentication or per-user rate limits.
 
 For a **private staging demo** on Hugging Face, use an approved, committed release revision. [Docker Spaces setup](https://huggingface.co/docs/hub/en/spaces-sdks-docker)
 
@@ -141,7 +141,7 @@ For a **private staging demo** on Hugging Face, use an approved, committed relea
 ## Limitations and release boundaries
 
 - Local role and experience extraction is heuristic. Employment dates can be approximated from explicit month ranges, and complex histories may need correction. Scanned PDFs require OCR elsewhere. The input limit is 5 MB and 12 pages.
-- A file size limit does not cap PDF parsing CPU or memory. The current app parses in the Streamlit process and has no per-user upload throttling. Keep staging private until untrusted PDF parsing has resource and time limits or an isolated worker, and public ingress has sensible request and concurrency limits. [pypdf text extraction memory guidance](https://pypdf.readthedocs.io/en/stable/user/extract-text.html)
+- On Linux, a separate PDF process has caps of 2 CPU seconds, 128 MiB of virtual address space, and a 5-second wall timeout. One parse can run at a time per Streamlit process. Existing 5 MB, 12-page, and 30,000-character limits still apply. The hosted container rejects parsing if required kernel limits cannot be set. These controls bound parsing per attempt. Use public ingress rate limits and a privacy notice before accepting real resumes at scale. [pypdf text extraction memory guidance](https://pypdf.readthedocs.io/en/stable/user/extract-text.html)
 - Use synthetic or de-identified input for demonstrations. If remote extraction is enabled, the configured provider receives the submitted document. Review provider retention, hosting logs, and the privacy notice before inviting the public to upload real resumes.
 - Workplace excerpts are supplied by users. CareerLens does not verify the source or infer employer-wide ratings.
 - Preserve the upstream dataset attribution and license notices before redistributing the bundled samples. [Dataset provenance](docs/data.md)
