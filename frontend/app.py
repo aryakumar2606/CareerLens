@@ -10,6 +10,7 @@ from frontend.resume_pdf import read_resume_pdf
 from frontend.theme import HERO, STYLES
 
 API = os.getenv("CAREERLENS_API", "http://127.0.0.1:8000").rstrip("/")
+TEXT_ONLY = os.getenv("CAREERLENS_TEXT_ONLY") == "1"
 COMPONENTS = {
     "required": "Required skills", "cosine": "Text similarity", "optional": "Optional skills",
     "level": "Experience band", "workplace": "Workplace preference",
@@ -84,9 +85,14 @@ def show_match(row, index):
 
 def intake():
     with st.container(border=True, key="resume_intake"):
-        st.header("Upload your resume")
-        st.caption("Upload a searchable PDF or paste the text. You can edit the extracted details before matching.")
-        source = st.radio("Resume source", ["Upload PDF", "Paste text"], horizontal=True, key="resume_format")
+        if TEXT_ONLY:
+            st.header("Paste resume text")
+            st.caption("Use fictional or de-identified resume text. PDF uploads are off in this demo.")
+            source = "Paste text"
+        else:
+            st.header("Upload your resume")
+            st.caption("Upload a searchable PDF or paste the text. You can edit the extracted details before matching.")
+            source = st.radio("Resume source", ["Upload PDF", "Paste text"], horizontal=True, key="resume_format")
         resume = ""
         filename = "Pasted resume"
         if source == "Upload PDF":
@@ -163,7 +169,10 @@ def review_profile():
 
 
 def workspace():
-    st.markdown(HERO, unsafe_allow_html=True)
+    st.markdown(
+        HERO.format(resume_step="Paste resume text" if TEXT_ONLY else "Upload your resume"),
+        unsafe_allow_html=True,
+    )
     intake()
     review_profile()
     st.header("Recommended roles")
@@ -272,7 +281,7 @@ with st.sidebar:
         st.write(reviewed["role"] or "Role unspecified")
         st.caption(f"{len(reviewed['skills'])} skills")
     else:
-        st.caption("Start by uploading or pasting a resume.")
+        st.caption("Start with pasted resume text." if TEXT_ONLY else "Start by uploading or pasting a resume.")
 if page == "Model evaluation":
     show_evaluation()
 else:

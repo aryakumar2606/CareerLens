@@ -111,6 +111,12 @@ docker run --rm --name careerlens -p 127.0.0.1:7860:7860 careerlens:release
 
 Open [CareerLens in Docker](http://127.0.0.1:7860/), run the demo workflow with synthetic input, then in another terminal run `docker inspect --format '{{.State.Health.Status}}' careerlens`. Expect `healthy` after startup. The image seeds sample data at build time, runs as a non-root user, and keeps FastAPI on loopback inside the container. The Docker context excludes virtual environments, raw datasets, model weights, generated SQLite files, and secrets.
 
+The image defaults to text-only mode. To test a trusted PDF locally in Docker, add `-e CAREERLENS_TEXT_ONLY=0` to the loopback-only Docker command. Running from the Python checkout keeps uploads enabled unless `CAREERLENS_TEXT_ONLY=1` is set.
+
+### Render portfolio demo
+
+Connect the GitHub branch containing the tested release to a Docker Web Service. Keep the root directory and Docker command blank, select `./Dockerfile` with build context `.`, and set `PORT=7860` and `CAREERLENS_TEXT_ONLY=1`. Set the health check to `/_stcore/health` and turn Auto-Deploy off. Leave `CAREERLENS_API` and all `CAREERLENS_LLM_*` values unset. Test with fictional or de-identified text. The Free Web Service has a public URL, and disabling PDF parsing does not add authentication or rate limits.
+
 For a **private staging demo** on Hugging Face, use an approved, committed release revision. [Docker Spaces setup](https://huggingface.co/docs/hub/en/spaces-sdks-docker)
 
 1. Commit the reviewed release files locally and record the commit SHA with `git rev-parse HEAD`. In [New Space](https://huggingface.co/new-space), choose your account, name it `careerlens`, select **Docker** and **CPU Basic**, and create it as **Private**. The README header configures the Docker SDK and port 7860.

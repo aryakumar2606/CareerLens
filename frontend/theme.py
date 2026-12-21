@@ -42,7 +42,7 @@ HERO = """
   <h1>Find roles that fit your skills.</h1>
   <p>Turn your resume into a profile you can edit. Explore sample roles, compare postings you find, and see what to work on next.</p>
   <div class="cl-steps" aria-label="How it works">
-    <span class="cl-step">Upload your resume</span>
+    <span class="cl-step">{resume_step}</span>
     <span class="cl-step">Review your profile</span>
     <span class="cl-step">Explore your matches</span>
   </div>

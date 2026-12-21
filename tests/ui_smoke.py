@@ -96,3 +96,18 @@ with transport:
     assert_clean(app)
     assert len(app.metric) == 5
     print("Pasted resume produced five matches with unknown experience left blank")
+
+    with patch.dict(os.environ, {"CAREERLENS_TEXT_ONLY": "1"}):
+        app = new_app()
+        assert_clean(app)
+        assert not app.file_uploader
+        assert any("PDF uploads are off" in item.value for item in app.caption)
+        assert app.button(key="extract_profile").disabled
+        app.text_area(key="resume_text").set_value("Data Analyst with 2 years. Python, SQL.").run()
+        app.button(key="extract_profile").click().run()
+        assert_clean(app)
+        assert app.text_input(key="profile_role").value == "Data Analyst"
+        app.button(key="FormSubmitter:profile_form-Find my matches").click().run()
+        assert_clean(app)
+        assert len(app.metric) == 5 and not app.file_uploader
+        print("Text-only Render mode hid the uploader and produced five matches")
