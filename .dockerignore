@@ -9,6 +9,14 @@
 !backend/*.py
 !frontend/
 !frontend/*.py
+!docs/
+!docs/skills.json
+!docs/tfidf.json
+!docs/hybrid.json
+!docs/torch_only.json
+!docs/torch.json
+!docs/tensorflow_only.json
+!docs/tensorflow.json
 !database/
 !database/*.py
 !database/schema.sql

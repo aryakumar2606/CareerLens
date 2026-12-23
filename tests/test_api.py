@@ -80,3 +80,20 @@ def test_compare_corrects_review_typos_and_explains_vague_concern():
         "The reviewer describes the salary as good.",
         "The review raises a concern without saying what went wrong.",
     ]
+
+def test_reviewed_profile_drives_ranking_and_employer_comparison():
+    reviewed = {"role": "Data Analyst", "skills": ["Python", "SQL"], "years": 4.5}
+    response = client.post("/recommend", json={"profile": reviewed, "resume": "Sales Manager. Java."})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["profile"] == reviewed
+    assert all(row["experience_alignment"]["years"] == 4.5 for row in data["results"])
+    comparison = client.post("/compare", json={
+        "profile": reviewed,
+        "openings": [{"company": "Fixture", "description": "Data Analyst. Requires Python and Java."}],
+    })
+    assert comparison.status_code == 200
+    assert comparison.json()[0]["matched"] == ["Python"]
+    assert comparison.json()[0]["gaps"] == ["Java"]
+    assert client.post("/recommend", json={"profile": {**reviewed, "years": -1}}).status_code == 422
+    assert client.post("/recommend", json={}).status_code == 422

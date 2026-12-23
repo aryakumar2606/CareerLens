@@ -1,4 +1,5 @@
 """Extract typed profiles and review evidence offline or with Chat Completions."""
+from datetime import date
 import json
 import os
 import re
@@ -105,12 +106,65 @@ def skill_mentioned(text, skill):
 
 DURATION = re.compile(
     r"(?<![\w.-])(\d{1,3}(?:\.\d+)?)\+?[- ]*"
-    r"(years?|yrs?|months?|mos?)\b", re.I
+    r"(?:(years?|yrs?)\b(?:[ \t]*(?:and[ \t]+)?(\d{1,2})[ \t]*(?:months?|mos?)\b)?"
+    r"|(months?|mos?)\b)", re.I
 )
 
 
+RESUME_SECTION = re.compile(
+    r"^\s*(?:(?:professional|relevant|work)\s+experience|experience|employment(?: history)?)\s*:?\s*$",
+    re.I | re.M,
+)
+NEXT_SECTION = re.compile(
+    r"^\s*(?:education|(?:personal|academic|selected) projects|projects|skills|technical skills|certifications|awards|volunteer experience)\s*:?\s*$",
+    re.I | re.M,
+)
+MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MONTH_YEAR = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?[ \t]+(?:19|20)\d{2}"
+WORK_DATES = re.compile(
+    rf"({MONTH_YEAR})\s*(?:[-–—]|\bto\b)\s*({MONTH_YEAR}|present|current|now)\b", re.I
+)
+
+
+def work_section(text):
+    start = RESUME_SECTION.search(text)
+    if not start:
+        return ""
+    section = text[start.end():]
+    end = NEXT_SECTION.search(section)
+    return section[:end.start()] if end else section
+
+
+def dated_experience(section):
+    """Count unique calendar months in explicit employment ranges."""
+    today = date.today()
+    current = today.year * 12 + today.month - 1
+
+    def month_index(value):
+        if value.casefold() in {"present", "current", "now"}:
+            return current
+        return int(value[-4:]) * 12 + MONTHS.index(value[:3].lower())
+
+    months = set()
+    for match in WORK_DATES.finditer(section):
+        start, end = map(month_index, match.groups())
+        if start <= end <= current and end - start < 100 * 12:
+            months.update(range(start, end + 1))
+    return round(len(months) / 12, 2) if 0 < len(months) <= 1200 else None
+
+
+def resume_role(text, section, catalog_role):
+    # Role headings outside the catalog, such as Machine Learning Engineer,
+    # are usable when a resume actually presents them as titles.
+    for line in [*text.splitlines()[:6], *section.splitlines()[:8]]:
+        heading = re.split(r"\s+(?:with\s+\d|[|–—]\s*)", line.strip(), maxsplit=1, flags=re.I)[0]
+        if title := posting_heading(heading):
+            return title
+    return catalog_role
+
+
 def duration_values(text):
-    return [(match, float(match[1]) / (12 if match[2].lower().startswith("m") else 1))
+    return [(match, (float(match[1]) + float(match[3] or 0) / 12) if match[2] else float(match[1]) / 12)
             for match in DURATION.finditer(text)]
 
 
@@ -119,7 +173,7 @@ def experience(text, role):
     for match, years in duration_values(text):
         prefix = text[max(0, match.start()-60):match.start()]
         suffix = text[match.end():match.end()+38]
-        if (role and re.search(re.escape(role) + r",\s*$", prefix, re.I)) or re.search(r"\b(?:with|for|experience\s*:)\s*$", prefix, re.I) or re.match(
+        if (role and re.search(re.escape(role) + r",\s*$", prefix, re.I)) or re.search(r"\b(?:with|for|(?:total\s+)?(?:work\s+)?experience\s*[:–—-])\s*$", prefix, re.I) or re.match(
             r"\s*(?:of\s+)?(?:professional\s+|total\s+|work\s+)?experience\b", suffix, re.I
         ):
             if years <= 100:
@@ -212,4 +266,7 @@ def extract(kind: str, text: str) -> Resume | Job | Review:
     )]
     if kind == "job":
         return Job(role=posting_heading(text) or role, skills=found)
-    return Resume(role=role, skills=found, years=experience(text, role))
+    section = work_section(text)
+    role = resume_role(text, section, role)
+    years = experience(text, role)
+    return Resume(role=role, skills=found, years=years if years is not None else dated_experience(section))

@@ -4,7 +4,8 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from typing import Annotated
 from src.extract import ProviderError, extract, skill_key
 from src.rank import catalog, rank
 from src.review import correct_review_spelling, explain_review
@@ -26,8 +27,26 @@ class Evidence(BaseModel):
     review: str = Field(min_length=1, max_length=5000)
 
 
+class ReviewedProfile(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    role: str = Field(default="", max_length=150)
+    skills: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]] = Field(
+        default_factory=list, max_length=150
+    )
+    years: float | None = Field(default=None, ge=0, le=100)
+
+
+def resolve_candidate(data):
+    if data.profile is not None:
+        return data.profile
+    if data.resume is None:
+        raise HTTPException(422, "Provide a resume or a reviewed profile.")
+    return parse("resume", Document(text=data.resume))
+
+
 class Search(BaseModel):
-    resume: str = Field(min_length=1, max_length=30000)
+    resume: str | None = Field(default=None, min_length=1, max_length=30000)
+    profile: ReviewedProfile | None = None
     interests: str = Field(default="", max_length=500)
     preferences: str = Field(default="", max_length=500)
     evidence: list[Evidence] = Field(default_factory=list, max_length=10)
@@ -55,7 +74,7 @@ def parse(kind: Literal["job", "review", "resume"], document: Document):
 
 @app.post("/recommend")
 def recommend(data: Search):
-    candidate = parse("resume", Document(text=data.resume))
+    candidate = resolve_candidate(data)
     if not candidate.skills and not candidate.role:
         raise HTTPException(422, "Include a recognizable job title or skills.")
     companies = {}
@@ -80,7 +99,8 @@ class Vacancy(BaseModel):
 
 
 class Comparison(BaseModel):
-    resume: str = Field(min_length=1, max_length=30000)
+    resume: str | None = Field(default=None, min_length=1, max_length=30000)
+    profile: ReviewedProfile | None = None
     preferences: str = Field(default="", max_length=500)
     openings: list[Vacancy] = Field(min_length=1, max_length=10)
 
@@ -94,7 +114,7 @@ def contains_phrase(text, phrase):
 @app.post("/compare")
 def compare(data: Comparison):
     """Rank user-supplied employer vacancies without modifying the catalog."""
-    candidate = parse("resume", Document(text=data.resume))
+    candidate = resolve_candidate(data)
     if not candidate.skills:
         raise HTTPException(422, "Include recognizable skills in your resume.")
     known = {skill_key(skill) for skill in candidate.skills}

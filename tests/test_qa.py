@@ -55,3 +55,27 @@ def test_human_judgments():
     result = summarize(runs, rows)["hybrid"]
     assert result["judged_precision"] == 1
     assert result["precision_at_5"] is None
+
+
+def test_extracts_resume_title_and_nonoverlapping_work_months(monkeypatch):
+    monkeypatch.delenv("CAREERLENS_LLM_URL", raising=False)
+    profile = extract("resume", """Candidate Name
+Junior Machine Learning Engineer
+Work Experience
+ML Intern | Jan 2023 – Dec 2023
+Research Assistant | Oct 2023 – Mar 2024
+Education
+BSc | Jan 2019 – Dec 2022
+Skills: Python, TensorFlow
+""")
+    assert profile.role == "Junior Machine Learning Engineer"
+    assert profile.years == 1.25
+
+
+def test_ignores_education_dates_and_prefers_declared_duration(monkeypatch):
+    monkeypatch.delenv("CAREERLENS_LLM_URL", raising=False)
+    assert extract("resume", "Python\nEducation\nJan 2019 – Dec 2022").years is None
+    text = "Machine Learning Engineer with 18 months of experience. Python\nWork Experience\nJan 2023 – Dec 2023"
+    assert extract("resume", text).years == 1.5
+
+    assert extract("resume", "Python. 1 year and 6 months of experience.").years == 1.5

@@ -23,3 +23,12 @@ data/raw/
 *.sqlite3
 models/
 .cache/
+
+# Local release exclusions
+.venv/
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.sqlite
+*.db
+*.sqlite3-*

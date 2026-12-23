@@ -6,55 +6,148 @@ app_port: 7860
 
 # CareerLens
 
-Explore five synthetic openings or compare employer vacancies you supply. Scores measure fit under a ranking rule. They do not estimate hiring odds.
+CareerLens turns a searchable PDF or pasted resume into an editable profile, ranks sample job openings, and explains the match and skill gaps. You can also compare actual postings you find and bring your own workplace review excerpts. Match scores express overlap under the ranking rules and do not predict hiring outcomes.
 
-## Run from the repository root
+![CareerLens resume workspace](docs/screenshots/workspace.jpg)
 
-Use Python 3.13. On a clean checkout create the environment with `python -m venv venv`. In PowerShell run
+<details>
+<summary>Recommendations, employer comparison, and evaluation screenshots</summary>
+
+The screenshots use a synthetic test profile and a fictional employer.
+
+![Match score, skill coverage, experience alignment, and score explanation](docs/screenshots/recommendations.jpg)
+
+![Employer comparison with skill gaps and review evidence](docs/screenshots/employer-comparison.jpg)
+
+![Model quality and latency dashboard](docs/screenshots/evaluation.jpg)
+
+</details>
+
+## Run locally
+
+Use Python 3.13. From the repository root in PowerShell:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-# Only on a fresh checkout for full data and evaluation
-# python scripts/download_datasets.py
-python -m database.db
-python -m uvicorn backend.main:app
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m database.db
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-In another activated terminal run `python -m streamlit run frontend/app.py --server.address 127.0.0.1`. Open [CareerLens](http://127.0.0.1:8501) or [API docs](http://127.0.0.1:8000/docs). Set environment variables before launch for [remote extraction](docs/extraction.md). Install the core requirements.txt alone if you only want the demo. The example file lists names and is not automatically loaded. Remove sensitive details. Form profiles are processed in memory and never inserted into SQLite.
-
-## Demo
-
-1. Paste “Backend Engineer with 2 years using Java, Python and Docker” or upload a searchable PDF. Scans need external OCR. Enter healthcare as an interest and flexible as a preference.
-2. Choose Find my matches. Inspect the parsed profile, skill gaps, and score breakdown on each card.
-3. To assess openings you found elsewhere, expand Compare job postings you found. Select the number of postings, then enter a company name and description in each card. An optional employee review can add workplace context to an individual posting.
-
-## Learn the system
-
-[Dataset and licence](docs/data.md) · [Extraction](docs/extraction.md) · [Neural experiments](docs/neural.md) · [Interview walkthrough](docs/walkthrough.md) · [Results](docs/results.md)
-
-## Tests and experiments
+Open a second terminal in the same directory:
 
 ```powershell
-python -m pytest -q
+$env:CAREERLENS_API = "http://127.0.0.1:8000"
+.\.venv\Scripts\python.exe -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open the [Streamlit app](http://127.0.0.1:8501/) or [local FastAPI docs](http://127.0.0.1:8000/docs). Keep both processes running. If the app reports an unavailable API, visit [API health](http://127.0.0.1:8000/health) first. A fresh checkout seeds the database from 50 synthetic postings and 15 synthetic profiles. Full research data is optional and is described in [dataset and licensing notes](docs/data.md).
+
+On Windows, a long checkout path can cause pip to fail with WinError 206 while unpacking Streamlit. Move the checkout to a short path or create the virtual environment in a short path and use that environment's Python in both terminals.
+
+The default extractor runs locally and needs no key. Set environment variables only for an intentionally configured [remote extraction provider](docs/extraction.md). The app does not load the example environment file automatically.
+
+## Demo workflow
+
+1. **Resume workspace.** Upload a searchable PDF or paste text. Choose **Extract profile**, then review the role, skills, and duration. You can leave experience blank when it is uncertain.
+2. **Recommendations.** Choose **Find my matches** to rank the synthetic catalog with your edits. Open **Why this role matched** to see the contributions behind a score.
+3. **Compare employers.** Paste your own company names and job descriptions. An optional review excerpt contributes limited workplace evidence. This uses the reviewed profile and keeps supplied postings separate from the catalog.
+4. **Model evaluation.** Switch metrics to compare the seven recorded approaches. Expand **Full results** to see the values used by the charts.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Input["Searchable PDF or pasted text"] --> UI["Streamlit workspace"]
+    UI -->|"Resume text"| Extract["FastAPI /extract/resume"]
+    Extract --> Review["Editable role, experience, skills"]
+    Review --> Recommend["/recommend"]
+    Review --> Compare["/compare"]
+    Catalog[("SQLite synthetic catalog")] --> Recommend
+    Recommend --> Ranking["Hybrid ranker and contribution breakdown"]
+    Compare --> Evidence["Skill coverage and supplied review excerpts"]
+    Ranking --> UI
+    Evidence --> UI
+    Reports["Committed evaluation JSON"] --> Evaluation["Evaluation dashboard"]
+```
+
+PDF text extraction runs in the Streamlit process. FastAPI validates input and routes extraction, ranking, and comparison. The reviewed profile can be sent directly to the matching endpoints. They also accept raw resume text. User resumes and reviews are not added to the SQLite catalog. Text and results can remain in memory in the active Streamlit session.
+
+## Recorded evaluation
+
+100 held-out synthetic profiles, 2,500 postings, and 500 returned positions per method. Values come from the committed [JSON reports and results table](docs/results.md). Latency is the median warmed-up query on the original benchmark machine.
+
+| Method | Precision@5 | Recall | F1 | Warm latency |
+| --- | ---: | ---: | ---: | ---: |
+| Skill overlap | 3.40% | 2.27% | 2.72% | 7.81 ms |
+| TF-IDF | 2.60% | 1.74% | 2.08% | 7.53 ms |
+| **Hybrid (app default)** | **4.00%** | **2.67%** | **3.21%** | **11.10 ms** |
+| MiniLM | 3.60% | 2.41% | 2.88% | 20.70 ms |
+| MiniLM + reranking | 3.00% | 2.01% | 2.40% | 22.17 ms |
+| BiLSTM | 2.60% | 1.74% | 2.08% | 306.77 ms |
+| BiLSTM + reranking | 4.20% | 2.81% | 3.37% | 292.25 ms |
+
+Hybrid retrieved 20 labelled matches. Each job labels only 30 resumes, so unjudged pairs count as misses and may still be plausible. These experiments use synthetic data and cannot validate usefulness in hiring. See the [evaluation protocol](docs/qa.md), [neural methodology](docs/neural.md), and [technical walkthrough](docs/walkthrough.md).
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
 $env:PYTHONPATH = (Get-Location).Path
-python tests/ui_smoke.py  # runs Streamlit against in-process FastAPI routes
-python -m src.evaluate   # full data required
-python -m pip install -r requirements-ml.txt
-python -m src.neural
-$env:TEST_MINILM="1"
-python -m pytest -q
-python -m src.evaluate torch_only torch tensorflow_only tensorflow
+.\.venv\Scripts\python.exe tests/ui_smoke.py
 ```
 
-Optional models need additional RAM, disk and startup time. MiniLM downloads unless cached. Restart after rebuilding the database or changing models.
+To repeat the UI smoke tests against the running FastAPI service, also set `CAREERLENS_SMOKE_LIVE=1` in the test terminal. Optional neural tests require `requirements-ml.txt`, a cached or downloadable MiniLM checkpoint, and `TEST_MINILM=1`. The committed reports do not require the optional models to render.
 
-## Docker demo
+## Docker and hosted demo
 
-Build with `docker build -t careerlens .` and run `docker run --rm -p 127.0.0.1:7860:7860 careerlens`. Open http://localhost:7860. The image uses the tracked sample, local extraction and core dependencies. The UI uses hybrid ranking. The API stays on loopback inside the container.
+Build and check the Docker image locally before publishing:
 
-For hosting, create a Docker Space under your Hugging Face account and upload reviewed tracked files with this README metadata. Check build logs and repeat the demo. Verify redistribution terms first. Keep private pending upload limits, access controls and privacy review. No hosted instance is provisioned by these instructions.
+```powershell
+docker build --pull -t careerlens:release .
+docker run --rm --name careerlens -p 127.0.0.1:7860:7860 careerlens:release
+```
 
-## Quality assurance
+Open [CareerLens in Docker](http://127.0.0.1:7860/), run the demo workflow with synthetic input, then in another terminal run `docker inspect --format '{{.State.Health.Status}}' careerlens`. Expect `healthy` after startup. The image seeds sample data at build time, runs as a non-root user, and keeps FastAPI on loopback inside the container. The Docker context excludes virtual environments, raw datasets, model weights, generated SQLite files, and secrets.
 
-See the [ranking audit and human judging workflow](docs/qa.md), [interview walkthrough](docs/walkthrough.md), and [before/after benchmark](docs/results.md). The upload path accepts searchable PDFs up to 5 MB and 12 pages. The sample checkout has no relevance labels. Run the dataset download script and rebuild SQLite to reproduce the synthetic benchmark.
+The image defaults to text-only mode and verifies Linux PDF worker limits during the build. To verify PDF parsing locally in Docker, add `-e CAREERLENS_TEXT_ONLY=0` to the loopback-only Docker command. Running from the Python checkout keeps uploads enabled unless `CAREERLENS_TEXT_ONLY=1` is set. The Linux worker uses kernel limits. On Windows, local parsing has a subprocess timeout and concurrency limit, with no Linux CPU or address-space caps.
+
+### Render portfolio demo
+
+Connect the GitHub branch containing the tested release to a Docker Web Service. Keep the root directory and Docker command blank, select `./Dockerfile` with build context `.`, and set `PORT=7860`. Keep `CAREERLENS_TEXT_ONLY=1` for the first build of the updated revision. After the Docker build and health check pass, set `CAREERLENS_TEXT_ONLY=0` and manually deploy to enable bounded PDF parsing. Leave `CAREERLENS_REQUIRE_PDF_LIMITS=1` (the image default). Set the health check to `/_stcore/health` and turn Auto-Deploy off. Leave `CAREERLENS_API` and all `CAREERLENS_LLM_*` values unset. Test with fictional or de-identified text. The Free Web Service has a public URL, and the worker limits do not add authentication or per-user rate limits.
+
+### Streamlit Community Cloud (free)
+
+Use the tested branch in the [Community Cloud deployment form](https://share.streamlit.io/). Select `streamlit_app.py` as the main file and Python 3.13 in Advanced settings. Leave Secrets empty. Community Cloud launches Streamlit automatically, and the entrypoint starts the existing FastAPI service once on a loopback port. No Docker command or separate service is needed.
+
+PDF upload is enabled with required Linux worker limits. The startup checks those limits before serving the UI, and extraction fails closed if the worker cannot enforce them. Use fictional or de-identified text or PDF for a public demo. The sample database is built from the tracked CSVs on first access. The platform can hibernate or run out of its shared resources.
+
+For a **private staging demo** on Hugging Face, use an approved, committed release revision. [Docker Spaces setup](https://huggingface.co/docs/hub/en/spaces-sdks-docker)
+
+1. Commit the reviewed release files locally and record the commit SHA with `git rev-parse HEAD`. In [New Space](https://huggingface.co/new-space), choose your account, name it `careerlens`, select **Docker** and **CPU Basic**, and create it as **Private**. The README header configures the Docker SDK and port 7860.
+2. Export the approved Git revision to a clean temporary directory and upload it. Run this only after approving the release and replace the two placeholder values.
+
+   ```powershell
+   $revision = "<approved-commit-sha>"
+   $spaceId = "<your-hugging-face-username>/careerlens"
+   $release = Join-Path ([System.IO.Path]::GetTempPath()) ("careerlens-" + [guid]::NewGuid())
+   New-Item -ItemType Directory -Path $release | Out-Null
+   git archive --format=zip -o "$release.zip" $revision
+   if ($LASTEXITCODE) { throw "Git archive failed" }
+   Expand-Archive -LiteralPath "$release.zip" -DestinationPath $release
+   # Install the CLI first if hf is unavailable: python -m pip install --upgrade huggingface_hub
+   hf auth login
+   hf upload $spaceId $release . --repo-type space --commit-message "Deploy CareerLens portfolio demo"
+   ```
+
+3. Leave all `CAREERLENS_LLM_*` values unset for the local extractor. Keep `CAREERLENS_API` unset inside the Space so Streamlit uses its bundled loopback API.
+4. Check the Space build and runtime logs. Once running, verify the landing page, PDF extraction, edited-profile matching, employer comparison, both benchmark charts, and a restart with synthetic inputs.
+
+## Limitations and release boundaries
+
+- Local role and experience extraction is heuristic. Employment dates can be approximated from explicit month ranges, and complex histories may need correction. Scanned PDFs require OCR elsewhere. The input limit is 5 MB and 12 pages.
+- On Linux, a separate PDF process has caps of 2 CPU seconds, 128 MiB of virtual address space, and a 5-second wall timeout. One parse can run at a time per Streamlit process. Existing 5 MB, 12-page, and 30,000-character limits still apply. The hosted container rejects parsing if required kernel limits cannot be set. These controls bound parsing per attempt. Use public ingress rate limits and a privacy notice before accepting real resumes at scale. [pypdf text extraction memory guidance](https://pypdf.readthedocs.io/en/stable/user/extract-text.html)
+- Use synthetic or de-identified input for demonstrations. If remote extraction is enabled, the configured provider receives the submitted document. Review provider retention, hosting logs, and the privacy notice before inviting the public to upload real resumes.
+- Workplace excerpts are supplied by users. CareerLens does not verify the source or infer employer-wide ratings.
+- Preserve the upstream dataset attribution and license notices before redistributing the bundled samples. [Dataset provenance](docs/data.md)
