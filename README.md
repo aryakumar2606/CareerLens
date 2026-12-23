@@ -117,6 +117,12 @@ The image defaults to text-only mode and verifies Linux PDF worker limits during
 
 Connect the GitHub branch containing the tested release to a Docker Web Service. Keep the root directory and Docker command blank, select `./Dockerfile` with build context `.`, and set `PORT=7860`. Keep `CAREERLENS_TEXT_ONLY=1` for the first build of the updated revision. After the Docker build and health check pass, set `CAREERLENS_TEXT_ONLY=0` and manually deploy to enable bounded PDF parsing. Leave `CAREERLENS_REQUIRE_PDF_LIMITS=1` (the image default). Set the health check to `/_stcore/health` and turn Auto-Deploy off. Leave `CAREERLENS_API` and all `CAREERLENS_LLM_*` values unset. Test with fictional or de-identified text. The Free Web Service has a public URL, and the worker limits do not add authentication or per-user rate limits.
 
+### Streamlit Community Cloud (free)
+
+Use the tested branch in the [Community Cloud deployment form](https://share.streamlit.io/). Select `streamlit_app.py` as the main file and Python 3.13 in Advanced settings. Leave Secrets empty. Community Cloud launches Streamlit automatically, and the entrypoint starts the existing FastAPI service once on a loopback port. No Docker command or separate service is needed.
+
+PDF upload is enabled with required Linux worker limits. The startup checks those limits before serving the UI, and extraction fails closed if the worker cannot enforce them. Use fictional or de-identified text or PDF for a public demo. The sample database is built from the tracked CSVs on first access. The platform can hibernate or run out of its shared resources.
+
 For a **private staging demo** on Hugging Face, use an approved, committed release revision. [Docker Spaces setup](https://huggingface.co/docs/hub/en/spaces-sdks-docker)
 
 1. Commit the reviewed release files locally and record the commit SHA with `git rev-parse HEAD`. In [New Space](https://huggingface.co/new-space), choose your account, name it `careerlens`, select **Docker** and **CPU Basic**, and create it as **Private**. The README header configures the Docker SDK and port 7860.

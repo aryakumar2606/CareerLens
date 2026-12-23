@@ -10,7 +10,6 @@ from frontend.evaluation import show_evaluation
 from frontend.resume_pdf import read_resume_pdf
 from frontend.theme import HERO, STYLES
 
-API = os.getenv("CAREERLENS_API", "http://127.0.0.1:8000").rstrip("/")
 TEXT_ONLY = os.getenv("CAREERLENS_TEXT_ONLY") == "1"
 COMPONENTS = {
     "required": "Required skills", "cosine": "Text similarity", "optional": "Optional skills",
@@ -19,11 +18,12 @@ COMPONENTS = {
 
 
 def request(path, payload=None):
+    api = os.getenv("CAREERLENS_API", "http://127.0.0.1:8000").rstrip("/")
     try:
         if payload is None:
-            response = requests.get(API + path, timeout=8)
+            response = requests.get(api + path, timeout=8)
         else:
-            response = requests.post(API + path, json=payload, timeout=120)
+            response = requests.post(api + path, json=payload, timeout=120)
         data = response.json()
     except (requests.RequestException, ValueError) as exc:
         raise ValueError("The CareerLens API is unavailable. Check that the backend is running and try again.") from exc
@@ -93,6 +93,8 @@ def intake():
         else:
             st.header("Upload your resume")
             st.caption("Upload a searchable PDF or paste the text. You can edit the extracted details before matching.")
+            if os.getenv("CAREERLENS_REQUIRE_PDF_LIMITS") == "1":
+                st.caption("For this hosted demo, use a fictional or de-identified resume.")
             source = st.radio("Resume source", ["Upload PDF", "Paste text"], horizontal=True, key="resume_format")
         resume = ""
         filename = "Pasted resume"
@@ -267,42 +269,47 @@ def compare_postings():
                     st.caption("Based on the supplied excerpt. CareerLens does not verify employer reviews.")
 
 
-# A transparent favicon keeps the browser tab visually text-only.
-st.set_page_config(
-    page_title="CareerLens",
-    page_icon='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"></svg>',
-    layout="wide",
-)
-st.markdown(STYLES, unsafe_allow_html=True)
-# Keep committed form values when the sidebar switches pages.
-for key in list(st.session_state.keys()):
-    if key in {"resume_format", "resume_text", "profile_role", "profile_years", "profile_skills",
-               "career_interests", "posting_count", "workplace_priorities"} or re.fullmatch(
-        r"(?:company|description|review)_\d+", key
-    ):
-        st.session_state[key] = st.session_state[key]
+def render_app():
+    # A transparent favicon keeps the browser tab visually text-only.
+    st.set_page_config(
+        page_title="CareerLens",
+        page_icon='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"></svg>',
+        layout="wide",
+    )
+    st.markdown(STYLES, unsafe_allow_html=True)
+    # Keep committed form values when the sidebar switches pages.
+    for key in list(st.session_state.keys()):
+        if key in {"resume_format", "resume_text", "profile_role", "profile_years", "profile_skills",
+                   "career_interests", "posting_count", "workplace_priorities"} or re.fullmatch(
+            r"(?:company|description|review)_\d+", key
+        ):
+            st.session_state[key] = st.session_state[key]
 
-with st.sidebar:
-    st.header("CareerLens")
-    st.caption("Career matching workspace")
-    page = st.radio("Navigation", ["Resume workspace", "Compare employers", "Model evaluation"], key="navigation")
-    st.divider()
-    if reviewed := st.session_state.get("reviewed_profile"):
-        st.caption("Reviewed profile")
-        st.write(reviewed["role"] or "Role unspecified")
-        st.caption(f"{len(reviewed['skills'])} skills")
+    with st.sidebar:
+        st.header("CareerLens")
+        st.caption("Career matching workspace")
+        page = st.radio("Navigation", ["Resume workspace", "Compare employers", "Model evaluation"], key="navigation")
+        st.divider()
+        if reviewed := st.session_state.get("reviewed_profile"):
+            st.caption("Reviewed profile")
+            st.write(reviewed["role"] or "Role unspecified")
+            st.caption(f"{len(reviewed['skills'])} skills")
+        else:
+            st.caption("Start with pasted resume text." if TEXT_ONLY else "Start by uploading or pasting a resume.")
+    if page == "Model evaluation":
+        show_evaluation()
     else:
-        st.caption("Start with pasted resume text." if TEXT_ONLY else "Start by uploading or pasting a resume.")
-if page == "Model evaluation":
-    show_evaluation()
-else:
-    try:
-        status = request("/health")
-        if status.get("remote"):
-            st.warning("The configured extraction provider receives submitted documents. Remove personal details first.")
-    except ValueError as exc:
-        st.warning(str(exc))
-    if page == "Resume workspace":
-        workspace()
-    else:
-        compare_postings()
+        try:
+            status = request("/health")
+            if status.get("remote"):
+                st.warning("The configured extraction provider receives submitted documents. Remove personal details first.")
+        except ValueError as exc:
+            st.warning(str(exc))
+        if page == "Resume workspace":
+            workspace()
+        else:
+            compare_postings()
+
+
+if __name__ == "__main__":
+    render_app()
