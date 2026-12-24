@@ -6,6 +6,8 @@ app_port: 7860
 
 # CareerLens
 
+[Live demo](https://careerlensfindyourcorrectjob.streamlit.app/)
+
 CareerLens turns a searchable PDF or pasted resume into an editable profile, ranks sample job openings, and explains the match and skill gaps. You can also compare actual postings you find and bring your own workplace review excerpts. Match scores express overlap under the ranking rules and do not predict hiring outcomes.
 
 ![CareerLens resume workspace](docs/screenshots/workspace.jpg)
